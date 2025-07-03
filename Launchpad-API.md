@@ -31,8 +31,8 @@ These methods read data from the contract state and do not require a signed tran
 | `get_investments` | `{"account": "user.intent.near"}` | `string \| null` | Returns the total deposit amount (`U128` string) for a specific `IntentAccount`, or `null` if none.                                  |
 | `get_claimed` | `{"account": "user.intent.near"}` | `string \| null` | Returns the total amount of sale tokens (`U128` string) already claimed by a specific `IntentAccount`, or `null` if none.            |
 | `get_distribution_proportions` | `{}` | `DistributionProportions (Object)` | Returns the configured proportions for token distribution among stakeholders.                                                        |
-| `get_start_date` | `{}` | `string` | Returns the sale's start timestamp (nanoseconds) as a string.                                                                        |
-| `get_end_date` | `{}` | `string` | Returns the sale's end timestamp (nanoseconds) as a string.                                                                          |
+| `get_start_date` | `{}` | `u64` | Returns the sale's start timestamp (nanoseconds) as an integer.                                                                        |
+| `get_end_date` | `{}` | `u64` | Returns the sale's end timestamp (nanoseconds) as an integer.                                                                          |
 | `get_soft_cap` | `{}` | `string` | Returns the soft cap amount (`U128` string).                                                                                         |
 | `get_sale_amount` | `{}` | `string` | Returns the number of sale tokens allocated for the sale (`U128` string).                                                            |
 | `get_sale_token_account_id` | `{}` | `string` | Returns the account ID of the sale token contract.                                                                                   |
@@ -88,8 +88,8 @@ This is the main configuration object required to initialize the launchpad.
 | `deposit_token` | [DepositToken](#deposittoken) | The token accepted for deposits (either NEP-141 or NEP-245). |
 | `sale_token_account_id` | String | The account ID of the NEP-141 token being sold. |
 | `intents_account_id` | String | The account ID of the intents contract for token transfers. |
-| `start_date` | String | The sale start timestamp (in nanoseconds). |
-| `end_date` | String | The sale end timestamp (in nanoseconds). |
+| `start_date` | u64 | The sale start timestamp (in nanoseconds). |
+| `end_date` | u64 | The sale end timestamp (in nanoseconds). |
 | `soft_cap` | String (U128) | The minimum total deposit amount required for the sale to be successful. |
 | `mechanics` | [Mechanics](#mechanics) | The sale pricing model (e.g., `FixedPrice` or `PriceDiscovery`). |
 | `sale_amount` | String (U128) | The total amount of `sale_token` available for public sale participants. |
