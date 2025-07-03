@@ -1,3 +1,9 @@
+| Product stage | Document versions | 
+| :--- | :--- |
+| pre-launch | v20250603 |
+
+
+
 ## Aurora Launchpad: Sale Mechanics Explained
 
 The Aurora Launchpad contract supports two distinct mechanics for conducting a token sale: `FixedPrice` and `PriceDiscovery`. The choice of mechanic fundamentally determines how the sale tokens are priced and allocated to participants. This document provides a detailed explanation of each model.
