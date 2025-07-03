@@ -11,32 +11,32 @@ This document describes the JSON-based API for interacting with the Aurora Launc
 
 These methods read data from the contract state and do not require a signed transaction. They can be called using the `query` RPC endpoint.
 
-| Method | JSON Input | JSON Output | Description |
-| :--- | :--- | :--- | :--- |
-| `is_not_started` | `{}` | `boolean` | **[View]** Returns `true` if the launchpad sale has not yet started. |
-| `is_ongoing` | `{}` | `boolean` | **[View]** Returns `true` if the launchpad sale is currently in progress. |
-| `is_success` | `{}` | `boolean` | **[View]** Returns `true` if the launchpad has successfully met its soft cap by the end date. |
-| `is_failed` | `{}` | `boolean` | **[View]** Returns `true` if the launchpad did not meet its soft cap by the end date. |
-| `is_locked` | `{}` | `boolean` | **[View]** Returns `true` if the contract is paused, which puts it in a `Locked` state. |
-| `get_status` | `{}` | `string` | **[View]** Returns the current status of the launchpad. Possible values: `"NotStarted"`, `"Ongoing"`, `"Success"`, `"Failed"`, `"Locked"`. |
-| `get_config` | `{}` | `LaunchpadConfig (Object)` | **[View]** Returns the full launchpad configuration object. |
-| `get_participants_count` | `{}` | `string` | **[View]** Returns the total number of unique participants as a string. |
-| `get_total_deposited` | `{}` | `string` | **[View]** Returns the total amount of deposit tokens received from all users (`U128` string). |
-| `get_investments` | `{"account": "user.intent.near"}` | `string \| null` | **[View]** Returns the total deposit amount (`U128` string) for a specific `IntentAccount`, or `null` if none. |
-| `get_claimed` | `{"account": "user.intent.near"}` | `string \| null` | **[View]** Returns the total amount of sale tokens (`U128` string) already claimed by a specific `IntentAccount`, or `null` if none. |
-| `get_distribution_proportions` | `{}` | `DistributionProportions (Object)` | **[View]** Returns the configured proportions for token distribution among stakeholders. |
-| `get_start_date` | `{}` | `string` | **[View]** Returns the sale's start timestamp (nanoseconds) as a string. |
-| `get_end_date` | `{}` | `string` | **[View]** Returns the sale's end timestamp (nanoseconds) as a string. |
-| `get_soft_cap` | `{}` | `string` | **[View]** Returns the soft cap amount (`U128` string). |
-| `get_sale_amount` | `{}` | `string` | **[View]** Returns the number of sale tokens allocated for the sale (`U128` string). |
-| `get_sale_token_account_id` | `{}` | `string` | **[View]** Returns the account ID of the sale token contract. |
-| `get_total_sale_amount` | `{}` | `string` | **[View]** Returns the total number of sale tokens required to initialize the contract (`U128` string). |
-| `get_solver_allocation` | `{}` | `string` | **[View]** Returns the token allocation for the solver (`U128` string). |
-| `get_mechanics` | `{}` | `Mechanics (Object)` | **[View]** Returns the launchpad's mechanics (e.g., `{"FixedPrice": {...}}`). |
-| `get_vesting_schedule` | `{}` | `VestingSchedule (Object) \| null` | **[View]** Returns the vesting schedule configuration object, or `null` if not set. |
-| `get_deposit_token_account_id` | `{}` | `DepositToken (Object)` | **[View]** Returns the deposit token info (e.g., `{"Nep141": "token.near"}`). |
-| `get_available_for_claim` | `{"account": "user.intent.near"}` | `string` | **[View]** Calculates and returns the amount of sale tokens (`U128` string) currently available for a user to claim. |
-| `get_version` | `{}` | `string` | **[View]** Returns the contract's version string. |
+| Method | JSON Input | JSON Output | Description                                                                                                                          |
+| :--- | :--- | :--- |:-------------------------------------------------------------------------------------------------------------------------------------|
+| `is_not_started` | `{}` | `boolean` | Returns `true` if the launchpad sale has not yet started.                                                                            |
+| `is_ongoing` | `{}` | `boolean` | Returns `true` if the launchpad sale is currently in progress.                                                                       |
+| `is_success` | `{}` | `boolean` | Returns `true` if the launchpad has successfully met its soft cap by the end date.                                                   |
+| `is_failed` | `{}` | `boolean` | Returns `true` if the launchpad did not meet its soft cap by the end date.                                                           |
+| `is_locked` | `{}` | `boolean` | Returns `true` if the contract is paused, which puts it in a `Locked` state.                                                         |
+| `get_status` | `{}` | `string` | Returns the current status of the launchpad. Return values can be: `"NotStarted"`, `"Ongoing"`, `"Success"`, `"Failed"`, `"Locked"`. |
+| `get_config` | `{}` | `LaunchpadConfig (Object)` | Returns the full launchpad configuration object.                                                                                     |
+| `get_participants_count` | `{}` | `string` | Returns the total number of unique participants as a string.                                                                         |
+| `get_total_deposited` | `{}` | `string` | Returns the total amount of deposit tokens received from all users (`U128` string).                                                  |
+| `get_investments` | `{"account": "user.intent.near"}` | `string \| null` | Returns the total deposit amount (`U128` string) for a specific `IntentAccount`, or `null` if none.                                  |
+| `get_claimed` | `{"account": "user.intent.near"}` | `string \| null` | Returns the total amount of sale tokens (`U128` string) already claimed by a specific `IntentAccount`, or `null` if none.            |
+| `get_distribution_proportions` | `{}` | `DistributionProportions (Object)` | Returns the configured proportions for token distribution among stakeholders.                                                        |
+| `get_start_date` | `{}` | `string` | Returns the sale's start timestamp (nanoseconds) as a string.                                                                        |
+| `get_end_date` | `{}` | `string` | Returns the sale's end timestamp (nanoseconds) as a string.                                                                          |
+| `get_soft_cap` | `{}` | `string` | Returns the soft cap amount (`U128` string).                                                                                         |
+| `get_sale_amount` | `{}` | `string` | Returns the number of sale tokens allocated for the sale (`U128` string).                                                            |
+| `get_sale_token_account_id` | `{}` | `string` | Returns the account ID of the sale token contract.                                                                                   |
+| `get_total_sale_amount` | `{}` | `string` | Returns the total number of sale tokens required to initialize the contract (`U128` string).                                         |
+| `get_solver_allocation` | `{}` | `string` | Returns the token allocation for the solver (`U128` string).                                                                         |
+| `get_mechanics` | `{}` | `Mechanics (Object)` | Returns the launchpad's mechanics (e.g., `{"FixedPrice": {...}}`).                                                                   |
+| `get_vesting_schedule` | `{}` | `VestingSchedule (Object) \| null` | Returns the vesting schedule configuration object, or `null` if not set.                                                             |
+| `get_deposit_token_account_id` | `{}` | `DepositToken (Object)` | Returns the deposit token info (e.g., `{"Nep141": "token.near"}`).                                                                   |
+| `get_available_for_claim` | `{"account": "user.intent.near"}` | `string` | Calculates and returns the amount of sale tokens (`U128` string) currently available for a user to claim.                            |
+| `get_version` | `{}` | `string` | Returns the contract's version string.                                                                                               |
 
 ### 2. Change Methods (Transactions)
 
@@ -59,9 +59,9 @@ These methods are provided by `near-plugins` for administration.
 | :--- | :--- | :--- | :--- |
 | `acl_grant_role` | `{"role": "Admin", "account_id": "new_admin.near"}` | `boolean \| null` | **[Call]** Grants a role (`Admin`, `PauseManager`, `UnpauseManager`) to an account. Requires `Admin` role. |
 | `acl_revoke_role` | `{"role": "Admin", "account_id": "admin_to_remove.near"}` | `boolean \| null` | **[Call]** Revokes a role from an account. Requires `Admin` role. |
-| `acl_has_role` | `{"role": "Admin", "account_id": "user.near"}` | `boolean` | **[View]** Checks if an account has a specific role. |
+| `acl_has_role` | `{"role": "Admin", "account_id": "user.near"}` | `boolean` | Checks if an account has a specific role. |
 | `pa_pause_feature` | `{"feature": "claim"}` or `{"feature": "__PAUSED__"}` | `void` | **[Call]** Pauses a specific feature or the entire contract (`__PAUSED__`). Requires `PauseManager` role. |
 | `pa_unpause_feature` | `{"feature": "claim"}` | `void` | **[Call]** Unpauses a specific feature. Requires `UnpauseManager` role. |
-| `pa_is_paused` | `{"feature": "claim"}` | `boolean` | **[View]** Checks if a specific feature is paused. |
+| `pa_is_paused` | `{"feature": "claim"}` | `boolean` | Checks if a specific feature is paused. |
 | `up_stage_code` | `{"code": "<base64_encoded_wasm_string>"}` | `void` | **[Call]** Stages new contract code (as a base64 string) for a future upgrade. Requires `Admin` role. |
 | `up_deploy_code` | `{}` | `Promise` | **[Call]** Deploys the staged code, upgrading the contract. Requires `Admin` role. |
