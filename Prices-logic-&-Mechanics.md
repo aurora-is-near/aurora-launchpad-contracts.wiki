@@ -8,7 +8,7 @@ The `FixedPrice` mechanic operates on a **first-come, first-served (FCFS)** basi
 
 **Core Concepts:**
 *   **Predetermined Price:** The price is set in the launchpad configuration and does not change, regardless of demand.
-*   **FCFS:** Participants who deposit earlier are guaranteed to receive their tokens. The sale can conclude before the official `end_date` if all available tokens are sold out.
+*   **FCFS:** Participants who deposit earlier are guaranteed to receive their tokens. The sale can conclude before the official `end_date` if all available tokens are sold out (it means `Success status` of the contract).
 *   **Ratio-Based:** The price is not a single number but a ratio of the smallest indivisible units (base units) of the deposit token and the sale token, accounting for their respective decimals.
 
 ---
@@ -63,7 +63,7 @@ The `PriceDiscovery` mechanic, often called a "fair launch" model, distributes a
 
 **Core Concepts:**
 *   **Pro-Rata Distribution:** Your share of the sale tokens is equal to your share of the total deposit pool.
-*   **Variable Price:** The final price per token is not known until the sale period ends. It is determined by the total demand (total deposits) for the fixed supply of tokens.
+*   **Variable Price:** The final price per token is not known until `the Success status` of the sale. It is determined by the total demand (total deposits) for the fixed supply of tokens.
 *   **No FCFS:** All participants who deposit before the `end_date` are included in the final calculation. There is no advantage to depositing early, and no risk of the sale "selling out."
 
 The formula for calculating a user's allocation is:
