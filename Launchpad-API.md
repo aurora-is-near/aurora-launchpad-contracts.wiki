@@ -1,6 +1,6 @@
-| Field | 
-| :--- |
-| v20250603 |
+| Stage | Versions | 
+| :--- | :--- |
+| pre-launch | v20250603 |
 
 ## Aurora Launchpad Smart Contract API
 
