@@ -1,3 +1,7 @@
+| Field | 
+| :--- |
+| v20250603 |
+
 ## Aurora Launchpad Smart Contract API
 
 This document describes the JSON-based API for interacting with the Aurora Launchpad smart contract.
@@ -65,3 +69,209 @@ These methods are provided by `near-plugins` for administration.
 | `pa_is_paused` | `{"feature": "claim"}` | `boolean` | Checks if a specific feature is paused. |
 | `up_stage_code` | `{"code": "<base64_encoded_wasm_string>"}` | `void` | **[Call]** Stages new contract code (as a base64 string) for a future upgrade. Requires `Admin` role. |
 | `up_deploy_code` | `{}` | `Promise` | **[Call]** Deploys the staged code, upgrading the contract. Requires `Admin` role. |
+
+
+## JSON Object Schemas
+
+This section provides a reference for the JSON objects used as parameters in the Aurora Launchpad smart contract API.
+
+**Note:** All numerical types that can exceed JavaScript's `Number.MAX_SAFE_INTEGER` (such as `u64`, `u128`, `U128`) are represented as **strings** in JSON to ensure precision.
+
+### `LaunchpadConfig`
+
+This is the main configuration object required to initialize the launchpad.
+
+| Field | Type | Description |
+| :--- | :--- | :--- |
+| `deposit_token` | [DepositToken](#deposittoken) | The token accepted for deposits (either NEP-141 or NEP-245). |
+| `sale_token_account_id` | String | The account ID of the NEP-141 token being sold. |
+| `intents_account_id` | String | The account ID of the intents contract for token transfers. |
+| `start_date` | String | The sale start timestamp (in nanoseconds). |
+| `end_date` | String | The sale end timestamp (in nanoseconds). |
+| `soft_cap` | String (U128) | The minimum total deposit amount required for the sale to be successful. |
+| `mechanics` | [Mechanics](#mechanics) | The sale pricing model (e.g., `FixedPrice` or `PriceDiscovery`). |
+| `sale_amount` | String (U128) | The total amount of `sale_token` available for public sale participants. |
+| `total_sale_amount` | String (U128) | The total amount of `sale_token` deposited into the contract (includes `sale_amount` + all distributions). |
+| `vesting_schedule` | [VestingSchedule](#vestingschedule) \| `null` | The optional vesting schedule for purchased tokens. `null` if no vesting. |
+| `distribution_proportions` | [DistributionProportions](#distributionproportions) | The allocation of tokens to the solver and other stakeholders. |
+| `discounts` | Array<[Discount](#discount)> | An optional array of discounts applicable during the sale. |
+
+#### Example `LaunchpadConfig`
+```json
+{
+  "deposit_token": {
+    "Nep141": "usdc.fakes.near"
+  },
+  "sale_token_account_id": "aurora.token.near",
+  "intents_account_id": "intents.near",
+  "start_date": "1751360400000000000",
+  "end_date": "1751965200000000000",
+  "soft_cap": "5000000000000",
+  "mechanics": {
+    "FixedPrice": {
+      "deposit_token": "1000000",
+      "sale_token": "2000000000000000000"
+    }
+  },
+  "sale_amount": "1000000000000000000000000",
+  "total_sale_amount": "1500000000000000000000000",
+  "vesting_schedule": {
+    "cliff_period": "7776000000000000",
+    "vesting_period": "31536000000000000"
+  },
+
+  "distribution_proportions": {
+    "solver_account_id": "solver-1.pool.near",
+    "solver_allocation": "400000000000000000000000",
+    "stakeholder_proportions": [
+      {
+        "account": "team.wallet.near",
+        "allocation": "100000000000000000000000"
+      }
+    ]
+  },
+  "discounts": [
+    {
+      "start_date": "1751360400000000000",
+      "end_date": "1751619600000000000",
+      "percentage": 2000
+    },
+    {
+      "start_date": "1751619600000000000",
+      "end_date": "1751792400000000000",
+      "percentage": 1000
+    }
+  ]
+}
+```
+
+---
+
+### `DepositToken`
+An enum representing the token that users will deposit to participate in the sale.
+
+| Variant | JSON Structure | Description |
+| :--- | :--- | :--- |
+| `Nep141` | `{"Nep141": "<account_id>"}` | A standard NEP-141 fungible token. The value is the token's contract account ID. |
+| `Nep245` | `{"Nep245": ["<account_id>", "<token_id>"]}` | A NEP-245 multi-token. The value is a two-element array: the contract account ID and the specific token ID string. |
+
+#### Example `DepositToken`
+```json
+// For a NEP-141 Token
+{
+  "Nep141": "usdc.fakes.near"
+}
+
+// For a NEP-245 Token
+{
+  "Nep245": ["multi-token.near", "usdt-variant-1"]
+}
+```
+---
+
+### `Mechanics`
+An enum that defines the pricing model for the sale.
+
+| Variant | JSON Structure | Description |
+| :--- | :--- | :--- |
+| `FixedPrice` | `{"FixedPrice": {"deposit_token": "...", "sale_token": "..."}}` | Defines a fixed exchange rate between the deposit and sale tokens. The values are `U128` strings. |
+| `PriceDiscovery` | `"PriceDiscovery"` | The final price is determined by the total amount deposited versus the total sale tokens available. It has no parameters. |
+
+#### Example `Mechanics`
+```json
+// For FixedPrice
+{
+  "FixedPrice": {
+    "deposit_token": "1000000",
+    "sale_token": "5000000000000000000"
+  }
+}
+
+// For PriceDiscovery
+"PriceDiscovery"
+```
+
+---
+
+### `DistributionProportions`
+Defines how a portion of the `total_sale_amount` is allocated to the solver and other key stakeholders.
+
+| Field | Type | Description |
+| :--- | :--- | :--- |
+| `solver_account_id` | String | The `IntentAccount` of the solver. |
+| `solver_allocation` | String (U128) | The amount of `sale_token` allocated to the solver. |
+| `stakeholder_proportions` | Array<[StakeholderProportion](#stakeholderproportion)> | A list of other stakeholders and their respective allocations. |
+
+#### Example `DistributionProportions`
+```json
+{
+  "solver_account_id": "solver-1.pool.near",
+  "solver_allocation": "400000000000000000000000",
+  "stakeholder_proportions": [
+    {
+      "account": "team.wallet.near",
+      "allocation": "100000000000000000000000"
+    },
+    {
+      "account": "marketing.wallet.near",
+      "allocation": "50000000000000000000000"
+    }
+  ]
+}
+```
+
+---
+
+### `StakeholderProportion`
+A simple object representing a single stakeholder's allocation.
+
+| Field | Type | Description |
+| :--- | :--- | :--- |
+| `account` | String | The `IntentAccount` of the stakeholder. |
+| `allocation` | String (U128) | The amount of `sale_token` allocated to this stakeholder. |
+
+#### Example `StakeholderProportion`
+```json
+{
+  "account": "team.wallet.near",
+  "allocation": "100000000000000000000000"
+}
+```
+
+---
+
+### `VestingSchedule`
+Defines the vesting terms for tokens purchased in the sale.
+
+| Field | Type | Description |
+| :--- | :--- | :--- |
+| `cliff_period` | String (u64) | The duration (in nanoseconds) from the start of the sale during which no tokens can be claimed. |
+| `vesting_period` | String (u64) | The total duration (in nanoseconds) over which the tokens will vest linearly after the cliff. |
+
+#### Example `VestingSchedule`
+```json
+{
+  "cliff_period": "7776000000000000",
+  "vesting_period": "31536000000000000"
+}
+```
+
+---
+
+### `Discount`
+Defines a discount on the purchase price for a specific time window. The percentage is represented with a basis points system (e.g., 2000 = 20.00%).
+
+| Field | Type | Description |
+| :--- | :--- | :--- |
+| `start_date` | String (u64) | The timestamp (in nanoseconds) when the discount becomes active. |
+| `end_date` | String (u64) | The timestamp (in nanoseconds) when the discount expires. |
+| `percentage` | Number (u16) | The discount percentage in basis points (10000 = 100%). |
+
+#### Example `Discount`
+```json
+{
+  "start_date": "1751360400000000000",
+  "end_date": "1751619600000000000",
+  "percentage": 2000
+}
+```
