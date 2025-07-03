@@ -106,8 +106,8 @@ This is the main configuration object required to initialize the launchpad.
   },
   "sale_token_account_id": "aurora.token.near",
   "intents_account_id": "intents.near",
-  "start_date": "1751360400000000000",
-  "end_date": "1751965200000000000",
+  "start_date": 1751360400000000000,
+  "end_date": 1751965200000000000,
   "soft_cap": "5000000000000",
   "mechanics": {
     "FixedPrice": {
@@ -134,13 +134,13 @@ This is the main configuration object required to initialize the launchpad.
   },
   "discounts": [
     {
-      "start_date": "1751360400000000000",
-      "end_date": "1751619600000000000",
+      "start_date": 1751360400000000000,
+      "end_date": 1751619600000000000,
       "percentage": 2000
     },
     {
-      "start_date": "1751619600000000000",
-      "end_date": "1751792400000000000",
+      "start_date": 1751619600000000000,
+      "end_date": 1751792400000000000,
       "percentage": 1000
     }
   ]
@@ -247,14 +247,14 @@ Defines the vesting terms for tokens purchased in the sale.
 
 | Field | Type | Description |
 | :--- | :--- | :--- |
-| `cliff_period` | String (u64) | The duration (in nanoseconds) from the start of the sale during which no tokens can be claimed. |
-| `vesting_period` | String (u64) | The total duration (in nanoseconds) over which the tokens will vest linearly after the cliff. |
+| `cliff_period` | Number (u64) | The duration (in nanoseconds) from the start of the sale during which no tokens can be claimed. |
+| `vesting_period` | Number (u64) | The total duration (in nanoseconds) over which the tokens will vest linearly after the cliff. |
 
 #### Example `VestingSchedule`
 ```json
 {
-  "cliff_period": "7776000000000000",
-  "vesting_period": "31536000000000000"
+  "cliff_period": 7776000000000000,
+  "vesting_period": 31536000000000000
 }
 ```
 
@@ -265,15 +265,15 @@ Defines a discount on the purchase price for a specific time window. The percent
 
 | Field | Type | Description |
 | :--- | :--- | :--- |
-| `start_date` | String (u64) | The timestamp (in nanoseconds) when the discount becomes active. |
-| `end_date` | String (u64) | The timestamp (in nanoseconds) when the discount expires. |
+| `start_date` | Number (u64) | The timestamp (in nanoseconds) when the discount becomes active. |
+| `end_date` | Number (u64) | The timestamp (in nanoseconds) when the discount expires. |
 | `percentage` | Number (u16) | The discount percentage in basis points (10000 = 100%). |
 
 #### Example `Discount`
 ```json
 {
-  "start_date": "1751360400000000000",
-  "end_date": "1751619600000000000",
+  "start_date": 1751360400000000000,
+  "end_date": 1751619600000000000,
   "percentage": 2000
 }
 ```
