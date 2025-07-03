@@ -1,7 +1,3 @@
-| Product stage | Document versions | 
-| :--- | :--- |
-| pre-launch | v20250603 |
-
 ## Aurora Launchpad Smart Contract API
 
 This document describes the JSON-based API for interacting with the Aurora Launchpad smart contract.
