@@ -34,7 +34,10 @@ These methods read data from the contract state and do not require a signed tran
 | `get_start_date` | `{}` | `u64` | Returns the sale's start timestamp (nanoseconds) as an integer.                                                                        |
 | `get_end_date` | `{}` | `u64` | Returns the sale's end timestamp (nanoseconds) as an integer.                                                                          |
 | `get_soft_cap` | `{}` | `string` | Returns the soft cap amount (`U128` string).                                                                                         |
-| `get_sale_amount` | `{}` | `string` | Returns the number of sale tokens allocated for the sale (`U128` string).                                                            |
+| `get_sale_amount` | `{}` | `string` | Returns the number of sale tokens allocated for the sale (`U128` string).
+|
+| `get_sold_amount` | `{}` | `string` | Returns the number of tokens sold at the current moment (`U128` string).
+|                                                            |
 | `get_sale_token_account_id` | `{}` | `string` | Returns the account ID of the sale token contract.                                                                                   |
 | `get_total_sale_amount` | `{}` | `string` | Returns the total number of sale tokens required to initialize the contract (`U128` string).                                         |
 | `get_solver_allocation` | `{}` | `string` | Returns the token allocation for the solver (`U128` string).                                                                         |
@@ -88,8 +91,8 @@ This is the main configuration object required to initialize the launchpad.
 | `deposit_token` | [DepositToken](#deposittoken) | The token accepted for deposits (either NEP-141 or NEP-245). |
 | `sale_token_account_id` | String | The account ID of the NEP-141 token being sold. |
 | `intents_account_id` | String | The account ID of the intents contract for token transfers. |
-| `start_date` | u64 | The sale start timestamp (in nanoseconds). |
-| `end_date` | u64 | The sale end timestamp (in nanoseconds). |
+| `start_date` | String | The sale start date time (in iso8601 format). |
+| `end_date` | String | The sale end date time (in iso8601 format). |
 | `soft_cap` | String (U128) | The minimum total deposit amount required for the sale to be successful. |
 | `mechanics` | [Mechanics](#mechanics) | The sale pricing model (e.g., `FixedPrice` or `PriceDiscovery`). |
 | `sale_amount` | String (U128) | The total amount of `sale_token` available for public sale participants. |
@@ -106,8 +109,8 @@ This is the main configuration object required to initialize the launchpad.
   },
   "sale_token_account_id": "aurora.token.near",
   "intents_account_id": "intents.near",
-  "start_date": 1751360400000000000,
-  "end_date": 1751965200000000000,
+  "start_date": "2025-05-04T12:00:00Z",
+  "end_date": "2025-05-14T12:00:00Z",
   "soft_cap": "5000000000000",
   "mechanics": {
     "FixedPrice": {
@@ -134,13 +137,13 @@ This is the main configuration object required to initialize the launchpad.
   },
   "discounts": [
     {
-      "start_date": 1751360400000000000,
-      "end_date": 1751619600000000000,
+      "start_date": "2025-05-04T12:00:00Z",
+      "end_date": "2025-05-05T12:00:00Z",
       "percentage": 2000
     },
     {
-      "start_date": 1751619600000000000,
-      "end_date": 1751792400000000000,
+      "start_date": "2025-05-05T12:00:00Z",
+      "end_date": "2025-05-06T12:00:00Z",
       "percentage": 1000
     }
   ]
@@ -265,15 +268,15 @@ Defines a discount on the purchase price for a specific time window. The percent
 
 | Field | Type | Description |
 | :--- | :--- | :--- |
-| `start_date` | Number (u64) | The timestamp (in nanoseconds) when the discount becomes active. |
-| `end_date` | Number (u64) | The timestamp (in nanoseconds) when the discount expires. |
+| `start_date` | String | The date time (in iso8601 format) when the discount becomes active. |
+| `end_date` | String | The date time (in iso8601 format) when the discount expires. |
 | `percentage` | Number (u16) | The discount percentage in basis points (10000 = 100%). |
 
 #### Example `Discount`
 ```json
 {
-  "start_date": 1751360400000000000,
-  "end_date": 1751619600000000000,
+  "start_date": "2025-05-04T12:00:00Z",
+  "end_date": "2025-05-06T12:00:00Z",
   "percentage": 2000
 }
 ```
