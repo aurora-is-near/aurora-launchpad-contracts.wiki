@@ -222,6 +222,13 @@ Defines how a portion of the `total_sale_amount` is allocated to the solver and 
     {
       "account": "marketing.wallet.near",
       "allocation": "50000000000000000000000"
+    },
+    "vesting": {
+      "vesting_distribution_direction": "Near",
+      "vesting_schedule": {
+        "cliff_period": 2592000000000,
+        "vesting_period": 7776000000000
+      }
     }
   ]
 }
