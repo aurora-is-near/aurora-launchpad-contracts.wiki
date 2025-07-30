@@ -43,9 +43,11 @@ These methods read data from the contract state and do not require a signed tran
 | `get_vesting_schedule` | `{}` | `VestingSchedule (Object) \| null` | Returns the vesting schedule configuration object, or `null` if not set.|                         
 | `get_deposit_token_account_id` | `{}` | `DepositToken (Object)` | Returns the deposit token info (e.g., `{"Nep141": "token.near"}`).|                                  
 | `get_available_for_claim` | `{"account": "user.intent.near"}` | `string` | Calculates and returns the amount of sale tokens (`U128` string) currently available for a user to claim.|
+| `get_available_for_individual_vesting_claim` | `{"account": "user.intent.near"}` | `string \| null` | Calculates and returns the amount of sale tokens (`U128` string) currently available for individual vesting to claim from Distribution.|
 | `get_user_allocation` | `{"account": "user.intent.near"}` | `string` | Returns the total amount of sale tokens (`U128` string) allocated to the user, regardless of vesting status or whether any tokens have already been claimed. This represents the full amount purchased or granted to the account. |
 | `get_remaining_vesting` | `{"account": "user.intent.near"}` | `string` | Returns the amount of tokens (`U128` string) that are still locked in the vesting schedule for the user. This includes tokens that are currently vesting (even after the cliff period).|
 | `get_version` | `{}` | `string` | Returns the contract's version string.|
+
 ### 2. Change Methods (Transactions)
 
 These methods modify the contract state and must be sent as a signed transaction using the `function_call` RPC action.
