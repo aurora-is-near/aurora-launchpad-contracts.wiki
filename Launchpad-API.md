@@ -243,12 +243,28 @@ A simple object representing a single stakeholder's allocation.
 | :--- | :--- | :--- |
 | `account` | String | The `IntentAccount` of the stakeholder. |
 | `allocation` | String (U128) | The amount of `sale_token` allocated to this stakeholder. |
+| `vesting` | [InvividualVesting](#invividualvesting) | null | Individual vesting for the distribution. |
 
 #### Example `StakeholderProportion`
 ```json
 {
   "account": "team.wallet.near",
   "allocation": "100000000000000000000000"
+}
+```
+
+#### Example `StakeholderProportion` with vesting
+```json
+{
+  "account": "team.wallet.near",
+  "allocation": "100000000000000000000000",
+  "vesting": {
+    "vesting_distribution_direction": "Near",
+    "vesting_schedule": {
+      "cliff_period": 2592000000000,
+      "vesting_period": 7776000000000
+    }
+  }
 }
 ```
 
@@ -267,6 +283,27 @@ Defines the vesting terms for tokens purchased in the sale.
 {
   "cliff_period": 7776000000000000,
   "vesting_period": 31536000000000000
+}
+```
+
+---
+
+### `InvividualVesting`
+Defines the individual vesting terms for distribution allocation.
+
+| Field | Type | Description |
+| :--- | :--- | :--- |
+| `vesting_distribution_direction` | "Near" | "Intents" | The direction for token distribution for invidual veting. |
+| `vesting_period` | Number (u64) | The total duration (in nanoseconds) over which the tokens will vest linearly after the cliff. |
+
+#### Example `VestingSchedule`
+```json
+{
+  "vesting_distribution_direction": "Near",
+  "vesting_schedule": {
+    "cliff_period": 2592000000000,
+    "vesting_period": 7776000000000
+  }
 }
 ```
 
