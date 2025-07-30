@@ -1,6 +1,6 @@
 | Product stage | Document versions | 
 | :--- | :--- |
-| pre-launch | v20250720 |
+| pre-launch | v20250730 |
 
 
 
@@ -56,6 +56,7 @@ These methods modify the contract state and must be sent as a signed transaction
 | :--- | :--- | :--- | :--- |
 | `new` | `{"config": LaunchpadConfig (Object), "admin": AccountId \| null}` | `void` | **[Initializer]** Initializes the contract. Must be called only once upon deployment. The `config` object must match the `LaunchpadConfig` struct. Also, there is an optional field `admin` for setting an external admin of the contract.|
 | `claim` | `{"withdraw_direction": "Near"}` or `{"withdraw_direction": "Intents"}` | `Promise` | **[Call, Payable]** Allows a user to claim their purchased sale tokens. Fails if the launchpad status is not `Success`. The method is pausable. The output is a `Promise` that resolves upon completion of the cross-contract transfers. |
+| `claim_individual_vesting` | `{"account": "user.intent.near"}` | `string` | `Promise` | **[Call, Payable]** Allows a user to claim their sale tokens for Distribution with Individual vesting schedule. Fails if the launchpad status is not `Success`. The method is pausable. The output is a `Promise` that resolves upon completion of the cross-contract transfers. |
 | `withdraw` | `{"amount": "1000000", "withdraw_direction": "Near"}` | `Promise` | **[Call, Payable]** Allows a user to withdraw their deposited tokens. Only permitted if the launchpad has `Failed`, is `Locked`, or is an ongoing `PriceDiscovery` sale. The method is pausable. The output is a `Promise` that resolves upon completion of the cross-contract transfer. |
 | `distribute_tokens` | `{"withdraw_direction": "Near"}` | `Promise` | **[Call, Payable]** Distributes remaining sale tokens to stakeholders. Can only be called once when the launchpad is in `Success` status. The output is a `Promise` that resolves upon completion of the cross-contract transfers. |
 | `ft_on_transfer` | (as `msg` in `ft_transfer_call`) `"near_account_id:intent_account_id"` | `string` | **[Callback]** NEP-141 receiver. Handles deposits and contract initialization. Not called directly. Triggered by an `ft_transfer_call` to the deposit token contract. The `msg` field must contain the NEAR and Intent accounts. Returns the amount of unused tokens to be refunded (`U128` string). |
