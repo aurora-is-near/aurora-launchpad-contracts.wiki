@@ -243,7 +243,7 @@ A simple object representing a single stakeholder's allocation.
 | :--- | :--- | :--- |
 | `account` | String | The `IntentAccount` of the stakeholder. |
 | `allocation` | String (U128) | The amount of `sale_token` allocated to this stakeholder. |
-| `vesting` | [InvividualVesting](#invividualvesting) | null | Individual vesting for the distribution. |
+| `vesting` | [InvividualVesting](#invividualvesting) \| null | Individual vesting for the distribution. |
 
 #### Example `StakeholderProportion`
 ```json
@@ -294,7 +294,7 @@ Defines the individual vesting terms for distribution allocation.
 | Field | Type | Description |
 | :--- | :--- | :--- |
 | `vesting_distribution_direction` | "Near" | "Intents" | The direction for token distribution for invidual veting. |
-| `vesting_period` | Number (u64) | The total duration (in nanoseconds) over which the tokens will vest linearly after the cliff. |
+| `vesting_schedule` | [VestingSchedule](#vestingschedul) | Individual vesting schedule. |
 
 #### Example `VestingSchedule`
 ```json
