@@ -110,8 +110,8 @@ integer arithmetic as `(x * y) / k`. The following key lemmas were proven from f
   division truncation, $y > k$ is insufficient to guarantee $(x \cdot y) / k > x$. This lemma establishes a stronger
   precondition to ensure a strict increase.
 
-    * **Property 2.** $\forall x, y, k \in \mathbb{N}$ where $x > 0$, $k > 0$, and $y \ge 2k$:
-      $$ \frac{x \cdot y}{k} > x $$
+    * **Property 2.** $\forall x, y, k \in \mathbb{N}$ where $x > 0$, $k > 0$, and $y \ge 2k$:\
+$$\frac{x \cdot y}{k} > x$$
       This is used to prove that a significantly favorable price or a large bonus yields a tangible gain.
 
 * **Round-trip Truncation (`Lemma_DivMul_LTE`):** This lemma formalizes the fundamental property of integer division:
