@@ -100,9 +100,12 @@ integer arithmetic as `(x * y) / k`. The following key lemmas were proven from f
 
 * **Monotonicity with Favorable Scaling (`Lemma_MulDivGreater_From_Scratch`):** This lemma proves that if the scaling
   factor is greater than or equal to 1, the result is no less than the original amount.
-* 
+
 ```math
 \left( \sum_{k=1}^n a_k b_k \right)^2 \leq \left( \sum_{k=1}^n a_k^2 \right) \left( \sum_{k=1}^n b_k^2 \right)
+```
+```math
+$$\frac{x \cdot y}{k} \ge x$$
 ```
 
     * **Property 1.** $\forall x, y, k \in \mathbb{N}$ where $x > 0$, $k > 0$, and $y \ge k$:\
