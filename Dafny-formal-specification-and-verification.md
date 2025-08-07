@@ -7,8 +7,10 @@ date: "August 2025"
 abstract: |
   The proliferation of decentralized financial (DeFi) systems and smart contracts has underscored the critical need for software correctness. Bugs in such systems can lead to catastrophic financial losses. Formal verification offers a path to achieving mathematical certainty about software behavior. This paper presents the formal verification of the core logic for a token sale launchpad, implemented and proven correct using the Dafny programming language and verification system. We detail a compositional, bottom-up verification strategy, beginning with the proof of fundamental non-linear integer arithmetic properties, and building upon them to verify complex business logic, including asset conversion, time-based discounts, and capped-sale refund mechanics. The principal contribution is the formal proof of critical safety properties, most notably that **refunds in a capped sale can never exceed the user's original deposit amount**, and that the total number of tokens sold never exceeds the predefined sale cap. This work serves as a case study in applying rigorous verification techniques to build high-assurance financial software.
 lang: en
-fontsize: 10pt
-classoption: twocolumn
+geometry:
+  - a4paper
+  - margin=2cm
+classoption: onecolumn
 header-includes: |
   \usepackage{fancyhdr}
   \pagestyle{fancy}
@@ -18,7 +20,6 @@ header-includes: |
   \fancyfoot[C]{\thepage}
   \fancyfoot[L]{}
   \fancyfoot[R]{}
-
 ---
 
 # Formal Verification of a Token Sale Launchpad: A Compositional Approach in Dafny
@@ -101,7 +102,9 @@ integer arithmetic as `(x * y) / k`. The following key lemmas were proven from f
   factor is greater than or equal to 1, the result is no less than the original amount.
 
     * **Property 1.** $\forall x, y, k \in \mathbb{N}$ where $x > 0$, $k > 0$, and $y \ge k$:
-      $$ \frac{x \cdot y}{k} \ge x $$
+      $$ 
+      \frac{x \cdot y}{k} \ge x 
+      $$
       This is crucial for proving that conversions at a stable or favorable price do not result in a loss of principal.
 
 * **Strict Monotonicity with Highly Favorable Scaling (`Lemma_MulDivStrictlyGreater_From_Scratch`):** Due to integer
