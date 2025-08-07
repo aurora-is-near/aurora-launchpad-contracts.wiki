@@ -105,6 +105,7 @@ integer arithmetic as `(x * y) / k`. The following key lemmas were proven from f
 ```math
 \frac{x \cdot y}{k} \ge x
 ```
+
     * This is crucial for proving that conversions at a stable or favorable price do not result in a loss of principal.
 
 * **Strict Monotonicity with Highly Favorable Scaling (`Lemma_MulDivStrictlyGreater_From_Scratch`):** Due to integer
