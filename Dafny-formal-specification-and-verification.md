@@ -100,6 +100,10 @@ integer arithmetic as `(x * y) / k`. The following key lemmas were proven from f
 
 * **Monotonicity with Favorable Scaling (`Lemma_MulDivGreater_From_Scratch`):** This lemma proves that if the scaling
   factor is greater than or equal to 1, the result is no less than the original amount.
+* 
+```math
+\left( \sum_{k=1}^n a_k b_k \right)^2 \leq \left( \sum_{k=1}^n a_k^2 \right) \left( \sum_{k=1}^n b_k^2 \right)
+```
 
     * **Property 1.** $\forall x, y, k \in \mathbb{N}$ where $x > 0$, $k > 0$, and $y \ge k$:\
       $$\frac{x \cdot y}{k} \ge x$$
@@ -111,7 +115,7 @@ integer arithmetic as `(x * y) / k`. The following key lemmas were proven from f
   precondition to ensure a strict increase.
 
     * **Property 2.** $\forall x, y, k \in \mathbb{N}$ where $x > 0$, $k > 0$, and $y \ge 2k$:\
-$$\frac{x \cdot y}{k} > x$$
+      $$\frac{x \cdot y}{k} > x$$
       This is used to prove that a significantly favorable price or a large bonus yields a tangible gain.
 
 * **Round-trip Truncation (`Lemma_DivMul_LTE`):** This lemma formalizes the fundamental property of integer division:
