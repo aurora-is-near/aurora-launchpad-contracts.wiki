@@ -102,11 +102,9 @@ integer arithmetic as `(x * y) / k`. The following key lemmas were proven from f
   factor is greater than or equal to 1, the result is no less than the original amount.
 
     * **Property 1.** $\forall x, y, k \in \mathbb{N}$ where $x > 0$, $k > 0$, and $y \ge k$:
-
-```math
-\frac{x \cdot y}{k} \ge x
-``` 
-
+        ```math
+        \frac{x \cdot y}{k} \ge x
+        ```
       This is crucial for proving that conversions at a stable or favorable price do not result in a loss of principal.
 
 * **Strict Monotonicity with Highly Favorable Scaling (`Lemma_MulDivStrictlyGreater_From_Scratch`):** Due to integer
