@@ -101,9 +101,8 @@ integer arithmetic as `(x * y) / k`. The following key lemmas were proven from f
 * **Monotonicity with Favorable Scaling (`Lemma_MulDivGreater_From_Scratch`):** This lemma proves that if the scaling
   factor is greater than or equal to 1, the result is no less than the original amount.
 
-    * **Property 1.** $\forall x, y, k \in \mathbb{N}$ where $x > 0$, $k > 0$, and $y \ge k$:
-
-      $\frac{x \cdot y}{k} \ge x$
+    * **Property 1.** $\forall x, y, k \in \mathbb{N}$ where $x > 0$, $k > 0$, and $y \ge k$:\
+      $$\frac{x \cdot y}{k} \ge x$$
 
       This is crucial for proving that conversions at a stable or favorable price do not result in a loss of principal.
 
