@@ -1,3 +1,354 @@
+| Product stage | Document versions | 
+|:--------------|:------------------|
+| pre-launch    | v20250730         |
+
+## Aurora Launchpad Smart Contract API
+
+This document describes the JSON-based API for interacting with the Aurora Launchpad smart contract.
+
+**Conventions:**
+
+* All amounts, such as `U128`, and large integers like `u64` are represented as **strings** in JSON to avoid precision
+  loss (e.g., `"1000000000000000000000000"`).
+* `AccountId` and `IntentAccount` are represented as **strings** (e.g., `"user.near"`).
+* Methods marked with `[Payable]` require attaching exactly **1 yoctoNEAR** to the transaction.
+
+### 1. View Methods (Queries)
+
+These methods read data from the contract state and do not require a signed transaction. They can be called using the
+`query` RPC endpoint.
+
+| Method                                       | JSON Input                        | JSON Output                        | Description                                                                                                                                                                                                                       |
+|:---------------------------------------------|:----------------------------------|:-----------------------------------|:----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `is_not_started`                             | `{}`                              | `boolean`                          | Returns `true` if the launchpad sale has not yet started.                                                                                                                                                                         |
+| `is_ongoing`                                 | `{}`                              | `boolean`                          | Returns `true` if the launchpad sale is currently in progress.                                                                                                                                                                    |
+| `is_success`                                 | `{}`                              | `boolean`                          | Returns `true` if the launchpad has successfully met its soft cap by the end date.                                                                                                                                                |
+| `is_failed`                                  | `{}`                              | `boolean`                          | Returns `true` if the launchpad did not meet its soft cap by the end date.                                                                                                                                                        |
+| `is_locked`                                  | `{}`                              | `boolean`                          | Returns `true` if the contract is paused, which puts it in a `Locked` state.                                                                                                                                                      |
+| `get_status`                                 | `{}`                              | `string`                           | Returns the current status of the launchpad. Return values can be: `"NotStarted"`, `"Ongoing"`, `"Success"`, `"Failed"`, `"Locked"`.                                                                                              |
+| `get_config`                                 | `{}`                              | `LaunchpadConfig (Object)`         | Returns the full launchpad configuration object.                                                                                                                                                                                  |
+| `get_participants_count`                     | `{}`                              | `string`                           | Returns the total number of unique participants as a string.                                                                                                                                                                      |
+| `get_total_deposited`                        | `{}`                              | `string`                           | Returns the total amount of deposit tokens received from all users (`U128` string).                                                                                                                                               |
+| `get_investments`                            | `{"account": "user.intent.near"}` | `string \| null`                   | Returns the total deposit amount (`U128` string) for a specific `IntentAccount`, or `null` if none.                                                                                                                               |
+| `get_claimed`                                | `{"account": "user.intent.near"}` | `string \| null`                   | Returns the total amount of sale tokens (`U128` string) already claimed by a specific `IntentAccount`, or `null` if none.                                                                                                         |
+| `get_distribution_proportions`               | `{}`                              | `DistributionProportions (Object)` | Returns the configured proportions for token distribution among stakeholders.                                                                                                                                                     |
+| `get_start_date`                             | `{}`                              | `u64`                              | Returns the sale's start timestamp (nanoseconds) as an integer.                                                                                                                                                                   |
+| `get_end_date`                               | `{}`                              | `u64`                              | Returns the sale's end timestamp (nanoseconds) as an integer.                                                                                                                                                                     |                                      
+| `get_soft_cap`                               | `{}`                              | `string`                           | Returns the soft cap amount (`U128` string).                                                                                                                                                                                      |
+| `get_sale_amount`                            | `{}`                              | `string`                           | Returns the number of sale tokens allocated for the sale (`U128` string).                                                                                                                                                         |
+| `get_sold_amount`                            | `{}`                              | `string`                           | Returns the number of tokens sold at the current moment (`U128` string).                                                                                                                                                          |
+| `get_sale_token_account_id`                  | `{}`                              | `string`                           | Returns the account ID of the sale token contract.                                                                                                                                                                                |
+| `get_total_sale_amount`                      | `{}`                              | `string`                           | Returns the total number of sale tokens required to initialize the contract (`U128` string).                                                                                                                                      |
+| `get_solver_allocation`                      | `{}`                              | `string`                           | Returns the token allocation for the solver (`U128` string).                                                                                                                                                                      |               
+| `get_mechanics`                              | `{}`                              | `Mechanics (Object)`               | Returns the launchpad's mechanics (e.g., `{"FixedPrice": {...}}`).                                                                                                                                                                |
+| `get_vesting_schedule`                       | `{}`                              | `VestingSchedule (Object) \| null` | Returns the vesting schedule configuration object, or `null` if not set.                                                                                                                                                          |                         
+| `get_deposit_token_account_id`               | `{}`                              | `DepositToken (Object)`            | Returns the deposit token info (e.g., `{"Nep141": "token.near"}`).                                                                                                                                                                |                                  
+| `get_available_for_claim`                    | `{"account": "user.intent.near"}` | `string`                           | Calculates and returns the amount of sale tokens (`U128` string) currently available for a user to claim.                                                                                                                         |
+| `get_available_for_individual_vesting_claim` | `{"account": "user.intent.near"}` | `string \| null`                   | Calculates and returns the amount of sale tokens (`U128` string) currently available for individual vesting to claim from Distribution.                                                                                           |
+| `get_user_allocation`                        | `{"account": "user.intent.near"}` | `string`                           | Returns the total amount of sale tokens (`U128` string) allocated to the user, regardless of vesting status or whether any tokens have already been claimed. This represents the full amount purchased or granted to the account. |
+| `get_remaining_vesting`                      | `{"account": "user.intent.near"}` | `string`                           | Returns the amount of tokens (`U128` string) that are still locked in the vesting schedule for the user. This includes tokens that are currently vesting (even after the cliff period).                                           |
+| `get_version`                                | `{}`                              | `string`                           | Returns the contract's version string.                                                                                                                                                                                            |
+
+### 2. Change Methods (Transactions)
+
+These methods modify the contract state and must be sent as a signed transaction using the `function_call` RPC action.
+
+| Method                     | JSON Input                                                              | JSON Output (on success) | Description                                                                                                                                                                                                                                                                                          |
+|:---------------------------|:------------------------------------------------------------------------|:-------------------------|:-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `new`                      | `{"config": LaunchpadConfig (Object), "admin": AccountId \| null}`      | `void`                   | **[Initializer]** Initializes the contract. Must be called only once upon deployment. The `config` object must match the `LaunchpadConfig` struct. Also, there is an optional field `admin` for setting an external admin of the contract.                                                           |
+| `claim`                    | `{"withdraw_direction": "Near"}` or `{"withdraw_direction": "Intents"}` | `Promise`                | **[Call, Payable]** Allows a user to claim their purchased sale tokens. Fails if the launchpad status is not `Success`. The method is pausable. The output is a `Promise` that resolves upon completion of the cross-contract transfers.                                                             |
+| `claim_individual_vesting` | `{"account": "user.intent.near"}`                                       | `string`                 | `Promise`                                                                                                                                                                                                                                                                                            | **[Call, Payable]** Allows a user to claim their sale tokens for Distribution with Individual vesting schedule. Fails if the launchpad status is not `Success`. The method is pausable. The output is a `Promise` that resolves upon completion of the cross-contract transfers. |
+| `withdraw`                 | `{"amount": "1000000", "withdraw_direction": "Near"}`                   | `Promise`                | **[Call, Payable]** Allows a user to withdraw their deposited tokens. Only permitted if the launchpad has `Failed`, is `Locked`, or is an ongoing `PriceDiscovery` sale. The method is pausable. The output is a `Promise` that resolves upon completion of the cross-contract transfer.             |
+| `distribute_tokens`        | `{"withdraw_direction": "Near"}`                                        | `Promise`                | **[Call, Payable]** Distributes remaining sale tokens to stakeholders. Can only be called once when the launchpad is in `Success` status. The output is a `Promise` that resolves upon completion of the cross-contract transfers.                                                                   |
+| `ft_on_transfer`           | (as `msg` in `ft_transfer_call`) `"near_account_id:intent_account_id"`  | `string`                 | **[Callback]** NEP-141 receiver. Handles deposits and contract initialization. Not called directly. Triggered by an `ft_transfer_call` to the deposit token contract. The `msg` field must contain the NEAR and Intent accounts. Returns the amount of unused tokens to be refunded (`U128` string). |
+| `mt_on_transfer`           | (as `msg` in `mt_transfer_call`) `"near_account_id:intent_account_id"`  | `[string]`               | **[Callback]** NEP-245 receiver. Handles deposits via Multi-Tokens. Triggered by an `mt_transfer_call`. Returns a list with the amount of unused tokens to be refunded (`[U128 string]`).                                                                                                            |
+| `withdraw_admin`           | [`AdminWithdrawArgs`](#adminwithdrawargs) `(Object)`                    | `Promise`                | **[Call]** Allows an administrator to withdraw tokens from the contract's balance. Can be used to withdraw collected `deposit_token` or remaining `sale_token`. Requires `Admin` role.                                                                                                               |
+
+### 3. Plugin-provided APIs
+
+These methods are provided by `near-plugins` for administration.
+
+| Method               | JSON Input                                                | JSON Output       | Description                                                                                                |
+|:---------------------|:----------------------------------------------------------|:------------------|:-----------------------------------------------------------------------------------------------------------|
+| `acl_grant_role`     | `{"role": "Admin", "account_id": "new_admin.near"}`       | `boolean \| null` | **[Call]** Grants a role (`Admin`, `PauseManager`, `UnpauseManager`) to an account. Requires `Admin` role. |
+| `acl_revoke_role`    | `{"role": "Admin", "account_id": "admin_to_remove.near"}` | `boolean \| null` | **[Call]** Revokes a role from an account. Requires `Admin` role.                                          |
+| `acl_has_role`       | `{"role": "Admin", "account_id": "user.near"}`            | `boolean`         | Checks if an account has a specific role.                                                                  |
+| `pa_pause_feature`   | `{"feature": "claim"}` or `{"feature": "__PAUSED__"}`     | `void`            | **[Call]** Pauses a specific feature or the entire contract (`__PAUSED__`). Requires `PauseManager` role.  |
+| `pa_unpause_feature` | `{"feature": "claim"}`                                    | `void`            | **[Call]** Unpauses a specific feature. Requires `UnpauseManager` role.                                    |
+| `pa_is_paused`       | `{"feature": "claim"}`                                    | `boolean`         | Checks if a specific feature is paused.                                                                    |
+| `up_stage_code`      | `{"code": "<base64_encoded_wasm_string>"}`                | `void`            | **[Call]** Stages new contract code (as a base64 string) for a future upgrade. Requires `Admin` role.      |
+| `up_deploy_code`     | `{}`                                                      | `Promise`         | **[Call]** Deploys the staged code, upgrading the contract. Requires `Admin` role.                         |
+
+## JSON Object Schemas
+
+This section provides a reference for the JSON objects used as parameters in the Aurora Launchpad smart contract API.
+
+**Note:** All numerical types that can exceed JavaScript's `Number.MAX_SAFE_INTEGER` (such as `u64`, `u128`, `U128`) are
+represented as **strings** in JSON to ensure precision.
+
+### `LaunchpadConfig`
+
+This is the main configuration object required to initialize the launchpad.
+
+| Field                      | Type                                                | Description                                                                                                |
+|:---------------------------|:----------------------------------------------------|:-----------------------------------------------------------------------------------------------------------|
+| `deposit_token`            | [DepositToken](#deposittoken)                       | The token accepted for deposits (either NEP-141 or NEP-245).                                               |
+| `sale_token_account_id`    | String                                              | The account ID of the NEP-141 token being sold.                                                            |
+| `intents_account_id`       | String                                              | The account ID of the intents contract for token transfers.                                                |
+| `start_date`               | String                                              | The sale start date time (in iso8601 format).                                                              |
+| `end_date`                 | String                                              | The sale end date time (in iso8601 format).                                                                |
+| `soft_cap`                 | String (U128)                                       | The minimum total deposit amount required for the sale to be successful.                                   |
+| `mechanics`                | [Mechanics](#mechanics)                             | The sale pricing model (e.g., `FixedPrice` or `PriceDiscovery`).                                           |
+| `sale_amount`              | String (U128)                                       | The total amount of `sale_token` available for public sale participants.                                   |
+| `total_sale_amount`        | String (U128)                                       | The total amount of `sale_token` deposited into the contract (includes `sale_amount` + all distributions). |
+| `vesting_schedule`         | [VestingSchedule](#vestingschedule) \| `null`       | The optional vesting schedule for purchased tokens. `null` if no vesting.                                  |
+| `distribution_proportions` | [DistributionProportions](#distributionproportions) | The allocation of tokens to the solver and other stakeholders.                                             |
+| `discounts`                | Array<[Discount](#discount)>                        | An optional array of discounts applicable during the sale.                                                 |
+
+#### Example `LaunchpadConfig`
+
+```json
+{
+  "deposit_token": {
+    "Nep141": "usdc.fakes.near"
+  },
+  "sale_token_account_id": "aurora.token.near",
+  "intents_account_id": "intents.near",
+  "start_date": "2025-05-04T12:00:00Z",
+  "end_date": "2025-05-14T12:00:00Z",
+  "soft_cap": "5000000000000",
+  "mechanics": {
+    "FixedPrice": {
+      "deposit_token": "1000000",
+      "sale_token": "2000000000000000000"
+    }
+  },
+  "sale_amount": "1000000000000000000000000",
+  "total_sale_amount": "1500000000000000000000000",
+  "vesting_schedule": {
+    "cliff_period": "7776000000000000",
+    "vesting_period": "31536000000000000"
+  },
+  "distribution_proportions": {
+    "solver_account_id": "solver-1.pool.near",
+    "solver_allocation": "400000000000000000000000",
+    "stakeholder_proportions": [
+      {
+        "account": "team.wallet.near",
+        "allocation": "100000000000000000000000"
+      }
+    ]
+  },
+  "discounts": [
+    {
+      "start_date": "2025-05-04T12:00:00Z",
+      "end_date": "2025-05-05T12:00:00Z",
+      "percentage": 2000
+    },
+    {
+      "start_date": "2025-05-05T12:00:00Z",
+      "end_date": "2025-05-06T12:00:00Z",
+      "percentage": 1000
+    }
+  ]
+}
+```
+
+---
+
+### `DepositToken`
+
+An enum representing the token that users will deposit to participate in the sale.
+
+| Variant  | JSON Structure                               | Description                                                                                                        |
+|:---------|:---------------------------------------------|:-------------------------------------------------------------------------------------------------------------------|
+| `Nep141` | `{"Nep141": "<account_id>"}`                 | A standard NEP-141 fungible token. The value is the token's contract account ID.                                   |
+| `Nep245` | `{"Nep245": ["<account_id>", "<token_id>"]}` | A NEP-245 multi-token. The value is a two-element array: the contract account ID and the specific token ID string. |
+
+#### Example `DepositToken`
+
+```json
+// For a NEP-141 Token
+{
+  "Nep141": "usdc.fakes.near"
+}
+
+// For a NEP-245 Token
+{
+  "Nep245": [
+    "multi-token.near",
+    "usdt-variant-1"
+  ]
+}
+```
+
+---
+
+### `Mechanics`
+
+An enum that defines the pricing model for the sale.
+
+| Variant          | JSON Structure                                                  | Description                                                                                                               |
+|:-----------------|:----------------------------------------------------------------|:--------------------------------------------------------------------------------------------------------------------------|
+| `FixedPrice`     | `{"FixedPrice": {"deposit_token": "...", "sale_token": "..."}}` | Defines a fixed exchange rate between the deposit and sale tokens. The values are `U128` strings.                         |
+| `PriceDiscovery` | `"PriceDiscovery"`                                              | The final price is determined by the total amount deposited versus the total sale tokens available. It has no parameters. |
+
+#### Example `Mechanics`
+
+```json
+// For FixedPrice
+{
+  "FixedPrice": {
+    "deposit_token": "1000000",
+    "sale_token": "5000000000000000000"
+  }
+}
+
+// For PriceDiscovery
+"PriceDiscovery"
+```
+
+---
+
+### `DistributionProportions`
+
+Defines how a portion of the `total_sale_amount` is allocated to the solver and other key stakeholders.
+
+| Field                     | Type                                                   | Description                                                    |
+|:--------------------------|:-------------------------------------------------------|:---------------------------------------------------------------|
+| `solver_account_id`       | String                                                 | The `IntentAccount` of the solver.                             |
+| `solver_allocation`       | String (U128)                                          | The amount of `sale_token` allocated to the solver.            |
+| `stakeholder_proportions` | Array<[StakeholderProportion](#stakeholderproportion)> | A list of other stakeholders and their respective allocations. |
+
+#### Example `DistributionProportions`
+
+```json
+{
+  "solver_account_id": "solver-1.pool.near",
+  "solver_allocation": "400000000000000000000000",
+  "stakeholder_proportions": [
+    {
+      "account": "team.wallet.near",
+      "allocation": "100000000000000000000000"
+    },
+    {
+      "account": "marketing.wallet.near",
+      "allocation": "50000000000000000000000",
+      "vesting": {
+        "vesting_distribution_direction": "Near",
+        "vesting_schedule": {
+          "cliff_period": 2592000000000,
+          "vesting_period": 7776000000000
+        }
+      }
+    }
+  ]
+}
+```
+
+---
+
+### `StakeholderProportion`
+
+A simple object representing a single stakeholder's allocation.
+
+| Field        | Type                                            | Description                                               |
+|:-------------|:------------------------------------------------|:----------------------------------------------------------|
+| `account`    | String                                          | The `IntentAccount` of the stakeholder.                   |
+| `allocation` | String (U128)                                   | The amount of `sale_token` allocated to this stakeholder. |
+| `vesting`    | [InvividualVesting](#invividualvesting) \| null | Individual vesting for the distribution.                  |
+
+#### Example `StakeholderProportion`
+
+```json
+{
+  "account": "team.wallet.near",
+  "allocation": "100000000000000000000000"
+}
+```
+
+#### Example `StakeholderProportion` with vesting
+
+```json
+{
+  "account": "team.wallet.near",
+  "allocation": "100000000000000000000000",
+  "vesting": {
+    "vesting_distribution_direction": "Near",
+    "vesting_schedule": {
+      "cliff_period": 2592000000000,
+      "vesting_period": 7776000000000
+    }
+  }
+}
+```
+
+---
+
+### `VestingSchedule`
+
+Defines the vesting terms for tokens purchased in the sale.
+
+| Field            | Type         | Description                                                                                     |
+|:-----------------|:-------------|:------------------------------------------------------------------------------------------------|
+| `cliff_period`   | Number (u64) | The duration (in nanoseconds) from the start of the sale during which no tokens can be claimed. |
+| `vesting_period` | Number (u64) | The total duration (in nanoseconds) over which the tokens will vest linearly after the cliff.   |
+
+#### Example `VestingSchedule`
+
+```json
+{
+  "cliff_period": 7776000000000000,
+  "vesting_period": 31536000000000000
+}
+```
+
+---
+
+### `InvividualVesting`
+
+Defines the individual vesting terms for distribution allocation.
+
+| Field                            | Type                               | Description                  |
+|:---------------------------------|:-----------------------------------|:-----------------------------|
+| `vesting_distribution_direction` | "Near"                             | "Intents"                    | The direction for token distribution for invidual veting. |
+| `vesting_schedule`               | [VestingSchedule](#vestingschedul) | Individual vesting schedule. |
+
+#### Example `VestingSchedule`
+
+```json
+{
+  "vesting_distribution_direction": "Near",
+  "vesting_schedule": {
+    "cliff_period": 2592000000000,
+    "vesting_period": 7776000000000
+  }
+}
+```
+
+---
+
+### `Discount`
+
+Defines a discount on the purchase price for a specific time window. The percentage is represented with a basis points
+system (e.g., 2000 = 20.00%).
+
+| Field        | Type         | Description                                                         |
+|:-------------|:-------------|:--------------------------------------------------------------------|
+| `start_date` | String       | The date time (in iso8601 format) when the discount becomes active. |
+| `end_date`   | String       | The date time (in iso8601 format) when the discount expires.        |
+| `percentage` | Number (u16) | The discount percentage in basis points (10000 = 100%).             |
+
+#### Example `Discount`
+
+```json
+{
+  "start_date": "2025-05-04T12:00:00Z",
+  "end_date": "2025-05-06T12:00:00Z",
+  "percentage": 2000
+}
+```
+
 ### `AdminWithdrawArgs`
 
 This object is used to specify the parameters for an administrative withdrawal.
@@ -38,10 +389,10 @@ This object is used to specify the parameters for an administrative withdrawal.
 
 An enum indicating which token balance to access for withdrawal.
 
-| JSON Value  | Description                                           |
-|:------------|:------------------------------------------------------|
-| `"Deposit"` | The balance of the token collected from participants. |
-| `"Sale"`    | The balance of the `sale_token` held by the contract. |
+| JSON Value  | Description                                                                              |
+|:------------|:-----------------------------------------------------------------------------------------|
+| `"Deposit"` | The balance of the token collected from participants (e.g., NEAR or a specific NEP-141). |
+| `"Sale"`    | The balance of the `sale_token` held by the contract.                                    |
 
 ---
 
