@@ -142,6 +142,11 @@ This is the main configuration object required to initialize the launchpad.
     "vesting_period": "31536000"
   },
   "distribution_proportions": {
+    "deposits": {
+      "fee_account": "fees.intents.near",
+      "fee_percentage": 500,
+      "solver_percentage": 5000
+    },
     "solver_account_id": "intents:solver-1.pool.near",
     "solver_allocation": "400000000000000000000000",
     "stakeholder_proportions": [
