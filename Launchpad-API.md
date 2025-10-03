@@ -139,8 +139,9 @@ This is the main configuration object required to initialize the launchpad.
   "sale_amount": "1000000000000000000000000",
   "total_sale_amount": "1500000000000000000000000",
   "vesting_schedule": {
-    "cliff_period": "7776000",
-    "vesting_period": "31536000"
+    "cliff_period": 7776000,
+    "vesting_period": 31536000,
+    "instant_claim_percentage": 1500
   },
   "distribution_proportions": {
     "deposits": {
@@ -267,7 +268,8 @@ Defines how a portion of the `total_sale_amount` is allocated to the solver and 
             "allocation": "50000000000000000000000",
             "vesting": {
                 "cliff_period": 2592,
-                "vesting_period": 7776
+                "vesting_period": 7776,
+                "instant_claim_percentage": 1000
             }
         }
     ]
@@ -314,7 +316,8 @@ A simple object representing a single stakeholder's allocation.
   "allocation": "100000000000000000000000",
   "vesting": {
     "cliff_period": 2592,
-    "vesting_period": 7776
+    "vesting_period": 7776,
+    "instant_claim_percentage": 1000
   }
 }
 ```
@@ -325,17 +328,19 @@ A simple object representing a single stakeholder's allocation.
 
 Defines the vesting terms for tokens purchased in the sale.
 
-| Field            | Type           | Description                                                                                 |
-|------------------|----------------|---------------------------------------------------------------------------------------------|
-| `cliff_period`   | `Number (u64)` | The duration (in seconds) from the start of the sale during which no tokens can be claimed. |
-| `vesting_period` | `Number (u64)` | The total duration (in seconds) over which the tokens will vest linearly after the cliff.   |
+| Field                      | Type                   | Description                                                                                  |
+|----------------------------|------------------------|----------------------------------------------------------------------------------------------|
+| `cliff_period`             | `Number (u64)`         | The duration (in seconds) from the start of the sale during which no tokens can be claimed.  |
+| `vesting_period`           | `Number (u64)`         | The total duration (in seconds) over which the tokens will vest linearly after the cliff.    |
+| `instant_claim_percentage` | `Number (u16)` \| null | The percentage of tokens that can be claimed immediately after the sale finishes. 1 % == 100 |
 
 #### Example `VestingSchedule`
 
 ```json
 {
   "cliff_period": 7776000,
-  "vesting_period": 31536000
+  "vesting_period": 31536000,
+  "instant_claim_percentage": 1000
 }
 ```
 
