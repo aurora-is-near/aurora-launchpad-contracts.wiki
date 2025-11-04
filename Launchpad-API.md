@@ -1,6 +1,6 @@
 | Product stage | Document versions | 
 |---------------|-------------------|
-| pre-launch    | v20250919         |
+| pre-launch    | 0.6.0             |
 
 
 ## Aurora Launchpad Smart Contract API
@@ -54,26 +54,30 @@ These methods read data from the contract state and do not require a signed tran
 | `get_individual_vesting_user_allocation`     | `{"account": "intents:user.intent.near" \| "near:user.intent.near"}` | `string`                           | Returns the total amount of Individual Vesting sale tokens (`U128` string) allocated to the user, regardless of vesting status or whether any tokens have already been claimed. This represents the full amount purchased or granted to the account. |
 | `get_remaining_vesting`                      | `{"account": "user.intent.near"}`                                    | `string`                           | Returns the amount of sale tokens (`U128` string) that are still locked in the vesting schedule for the user. This includes tokens that are currently vesting (even after the cliff period).                                                         |
 | `get_individual_vesting_remaining_vesting`   | `{"account": "intents:user.intent.near" \| "near:user.intent.near"}` | `string`                           | Returns the amount of Individual vesting sale tokens (`U128` string) that are still locked in the vesting schedule for the user. This includes tokens that are currently vesting (even after the cliff period).                                      |
+| `get_whitelist_for_discount_phase`           | `{"phase_id": 0}`                                                    | `Array<IntentsAccounts> \| null`   | Returns the content of the whitelist for specified phase id                                                                                                                                                                                          |
 | `get_version`                                | `{}`                                                                 | `string`                           | Returns the contract's version string.                                                                                                                                                                                                               |
 
 ### 2. Change Methods (Transactions)
 
 These methods modify the contract state and must be sent as a signed transaction using the `function_call` RPC action.
 
-| Method                      | JSON Input                                                                                                                  | JSON Output (on success) | Description                                                                                                                                                                                                                                                                                                    |
-|-----------------------------|-----------------------------------------------------------------------------------------------------------------------------|--------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `new`                       | `{"config": LaunchpadConfig (Object), "admin": AccountId \| null}`                                                          | `void`                   | **[Initializer]** Initializes the contract. Must be called only once upon deployment. The `config` object must match the `LaunchpadConfig` struct. Also, there is an optional field `admin` for setting an external admin of the contract.                                                                     |
-| `claim`                     | `{"account": "user.intent.near", "intents": [MultiPayload] or null, "refund_if_fails": false or null}`                      | `Promise`                | **[Call, Payable]** Allows a user to claim their purchased sale tokens. Fails if the launchpad status is not `Success`. The method is pausable. The output is a `Promise` that resolves upon completion of the cross-contract transfers.                                                                       |
-| `claim_individual_vesting`  | `{"account":"intents:user.intent.near" \| "near:user.intent.near"}`                                                         | `Promise`                | **[Call, Payable]** Allows a user to claim their sale tokens for Distribution with Individual vesting schedule. Fails if the launchpad status is not `Success`. The method is pausable. The output is a `Promise` that resolves upon completion of the cross-contract transfers.                               |                                                                                                                                                                                                                                                                                                               |
-| `withdraw`                  | `{"amount": "1000000", "account": "user.intent.near", "intents": [MultiPayload] or null, "refund_if_fails": false or null}` | `Promise`                | **[Call, Payable]** Allows a user to withdraw their deposited tokens. Only permitted if the launchpad has `Failed`, is `Locked`, or is an ongoing `PriceDiscovery` sale. The method is pausable. The output is a `Promise` that resolves upon completion of the cross-contract transfer.                       |
-| `distribute_sale_tokens`    | `{}`                                                                                                                        | `Promise`                | **[Call, Payable]** Distributes remaining sale tokens to solver and stakeholders. Can be called multiple times when the launchpad is in `Success` status. The output is a `Promise` that resolves upon completion of the cross-contract transfers. Tha call can be repeated until all distributions completed. |
-| `distribute_deposit_tokens` | `{}`                                                                                                                        | `Promise`                | **[Call, Payable]** Distributes collected deposit tokens to solver and fee receiver account id. Can be called when the launchpad is in `Success` status. The output is a `Promise` that resolves upon completion of the cross-contract transfers.                                                              |
-| `ft_on_transfer`            | (as `msg` in `ft_transfer_call`) `"intent_account_id"`                                                                      | `string`                 | **[Callback]** NEP-141 receiver. Handles deposits and contract initialization. Not called directly. Triggered by an `ft_transfer_call` to the deposit token contract. The `msg` field must contain the NEAR and Intent accounts. Returns the amount of unused tokens to be refunded (`U128` string).           |
-| `mt_on_transfer`            | (as `msg` in `mt_transfer_call`) `"intent_account_id"`                                                                      | `[string]`               | **[Callback]** NEP-245 receiver. Handles deposits via Multi-Tokens. Triggered by an `mt_transfer_call`. Returns a list with the amount of unused tokens to be refunded (`[U128 string]`).                                                                                                                      |
-| `admin_withdraw`            | [`AdminWithdrawArgs`](#adminwithdrawargs) `(Object)`                                                                        | `Promise`                | **[Call]** Allows an administrator to withdraw tokens from the contract's balance. Can be used to withdraw collected `deposit_token` or remaining `sale_token`. Requires `Admin` role.                                                                                                                         |
-| `lock`                      | `{}`                                                                                                                        | `void`                   | **[Call]** Switches the contract to locked mode. Requires `Admin` role.                                                                                                                                                                                                                                        |
-| `unlock`                    | `{}`                                                                                                                        | `void`                   | **[Call]** Switches the contract to unlocked mode. Requires `Admin` role.                                                                                                                                                                                                                                      |
-| `add_full_access_key`       | `{"public_key": PublicKey (Type)}`                                                                                          | `void`                   | **[Call]** Adds a full access key to the account id of the contract. Requires `Admin` role.                                                                                                                                                                                                                    |
+| Method                                     | JSON Input                                                                                                                    | JSON Output (on success) | Description                                                                                                                                                                                                                                                                                                    |
+|--------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------|--------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `new`                                      | `{"config": LaunchpadConfig (Object), "admin": AccountId \| null}`                                                            | `void`                   | **[Initializer]** Initializes the contract. Must be called only once upon deployment. The `config` object must match the `LaunchpadConfig` struct. Also, there is an optional field `admin` for setting an external admin of the contract.                                                                     |
+| `claim`                                    | `{"account": "user.intent.near", "intents": [`MultiPayload`] or null, "refund_if_fails": false or null}`                      | `Promise`                | **[Call, Payable]** Allows a user to claim their purchased sale tokens. Fails if the launchpad status is not `Success`. The method is pausable. The output is a `Promise` that resolves upon completion of the cross-contract transfers.                                                                       |
+| `claim_individual_vesting`                 | `{"account":"intents:user.intent.near" \| "near:user.intent.near"}`                                                           | `Promise`                | **[Call, Payable]** Allows a user to claim their sale tokens for Distribution with Individual vesting schedule. Fails if the launchpad status is not `Success`. The method is pausable. The output is a `Promise` that resolves upon completion of the cross-contract transfers.                               |                                                                                                                                                                                                                                                                                                               |
+| `withdraw`                                 | `{"amount": "1000000", "account": "user.intent.near", "intents": [`MultiPayload`] or null, "refund_if_fails": false or null}` | `Promise`                | **[Call, Payable]** Allows a user to withdraw their deposited tokens. Only permitted if the launchpad has `Failed`, is `Locked`, or is an ongoing `PriceDiscovery` sale. The method is pausable. The output is a `Promise` that resolves upon completion of the cross-contract transfer.                       |
+| `distribute_sale_tokens`                   | `{}`                                                                                                                          | `Promise`                | **[Call, Payable]** Distributes remaining sale tokens to solver and stakeholders. Can be called multiple times when the launchpad is in `Success` status. The output is a `Promise` that resolves upon completion of the cross-contract transfers. The call can be repeated until all distributions completed. |
+| `distribute_deposit_tokens`                | `{}`                                                                                                                          | `Promise`                | **[Call, Payable]** Distributes collected deposit tokens to solver and fee receiver account id. Can be called when the launchpad is in `Success` status. The output is a `Promise` that resolves upon completion of the cross-contract transfers.                                                              |
+| `ft_on_transfer`                           | (as `msg` in `ft_transfer_call`) `"intent_account_id"`                                                                        | `string`                 | **[Callback]** NEP-141 receiver. Handles deposits and contract initialization. Not called directly. Triggered by an `ft_transfer_call` to the deposit token contract. The `msg` field must contain the NEAR and Intent accounts. Returns the amount of unused tokens to be refunded (`U128` string).           |
+| `mt_on_transfer`                           | (as `msg` in `mt_transfer_call`) `"intent_account_id"`                                                                        | `[string]`               | **[Callback]** NEP-245 receiver. Handles deposits via Multi-Tokens. Triggered by an `mt_transfer_call`. Returns a list with the amount of unused tokens to be refunded (`[U128 string]`).                                                                                                                      |
+| `admin_withdraw`                           | [`AdminWithdrawArgs`](#adminwithdrawargs) `(Object)`                                                                          | `Promise`                | **[Call]** Allows an administrator to withdraw tokens from the contract's balance. Can be used to withdraw collected `deposit_token` or remaining `sale_token`. Requires `Admin` role.                                                                                                                         |
+| `lock`                                     | `{}`                                                                                                                          | `void`                   | **[Call]** Switches the contract to locked mode. Requires `Admin` role.                                                                                                                                                                                                                                        |
+| `unlock`                                   | `{}`                                                                                                                          | `void`                   | **[Call]** Switches the contract to unlocked mode. Requires `Admin` role.                                                                                                                                                                                                                                      |
+| `add_full_access_key`                      | `{"public_key": PublicKey (Type)}`                                                                                            | `void`                   | **[Call]** Adds a full access key to the account id of the contract. Requires `Admin` role.                                                                                                                                                                                                                    |
+| `extend_whitelist_for_discount_phase`      | `{phase_id: 0, "accounts": ["alice.near", "bob.near"]}`                                                                       | `void`                   | Extends the whitelist with the provided accounts for specified phase id. Also, the transaction creates a whitelist if it wasn't already existed. After such changes, the discount phase will be available to the accounts from the whitelist only. Requires `Admin` role.                                      |
+| `remove_from_whitelist_for_discount_phase` | `{phase_id: 0, "accounts": ["alice.near"]}`                                                                                   | `void`                   | Removes provided accounts from the whitelist for specified phase id. Panics if there is no whitelist for the phase.. Requires `Admin` role.                                                                                                                                                                    |
+| `delete_whitelist_for_discount_phase`      | `{phase_id: 0}`                                                                                                               | `void`                   | Removes whitelist for specified phase id, and the operation makes the phase available for any account. Panics if there is no whitelist for the phase. Requires `Admin` role.                                                                                                                                   |
 
 ### 3. Plugin-provided APIs
 
@@ -158,18 +162,28 @@ This is the main configuration object required to initialize the launchpad.
       }
     ]
   },
-  "discounts": [
-    {
-      "start_date": "2025-05-04T12:00:00Z",
-      "end_date": "2025-05-05T12:00:00Z",
-      "percentage": 2000
-    },
-    {
-      "start_date": "2025-05-05T12:00:00Z",
-      "end_date": "2025-05-06T12:00:00Z",
-      "percentage": 1000
-    }
-  ]
+  "discounts": {
+    "phases": [
+      {
+        "id": 0,
+        "start_time": "2025-05-04T12:00:00Z",
+        "end_time": "2025-05-05T12:00:00Z",
+        "percentage": 2000,
+        "whitelist": ["alice.near", "bob.near"],
+        "phase_sale_limit": "100000",
+        "min_limit_per_account": "50",
+        "max_limit_per_account": "50000",
+        "remaining_go_to_phase_id": 1
+      },
+      {
+        "id": 1,
+        "start_time": "2025-05-05T12:00:00Z",
+        "end_time": "2025-05-06T12:00:00Z",
+        "percentage": 1000
+      }
+    ],
+    "public_sale_start_time": "2025-05-05T12:00:00Z"
+  }
 }
 ```
 
@@ -186,14 +200,14 @@ An enum representing the token that users will deposit to participate in the sal
 
 #### Example `DepositToken`
 
-For a NEP-141 Token:
+For a NEP-141 token:
 
 ```json
 {
   "Nep141": "usdc.fakes.near"
 }
 ```
-For a NEP-245 Token:
+For a NEP-245 token:
 
 ```json
 {
@@ -277,6 +291,7 @@ Defines how a portion of the `total_sale_amount` is allocated to the solver and 
 ```
 
 ---
+
 ### `DepositDistributionProportion`
 
 A simple object representing a single distribution of deposit tokens.
@@ -287,7 +302,7 @@ A simple object representing a single distribution of deposit tokens.
 | `fee_percentage`    | `Number (u16)` | Percentage of fee from whole amount of deposits.                 |
 | `solver_percentage` | `Number (u16)` | Percentage of amount which should be sent to the solver account. |
 
-
+---
 
 ### `StakeholderProportion`
 
@@ -346,24 +361,56 @@ Defines the vesting terms for tokens purchased in the sale.
 
 ---
 
-### `Discount`
+### `DiscountPhasesObject`
 
-Defines a discount on the purchase price for a specific time window. The percentage is represented with a basis points
-system (e.g., 2000 = 20.00%).
+Defines an object which contains a list of discount phases on the purchase price for a specific time window 
+and optional time of the public sale starts. Phases support whitelisting and different types of sale token 
+limits: per-phase and min/max per account. This only applies to Fixed Price mechanics and optional. 
+The percentage is represented with a basis points system (e.g., 2000 = 20.00%).
 
-| Field        | Type           | Description                                                         |
-|--------------|----------------|---------------------------------------------------------------------|
-| `start_date` | `String`       | The date time (in iso8601 format) when the discount becomes active. |
-| `end_date`   | `String`       | The date time (in iso8601 format) when the discount expires.        |
-| `percentage` | `Number (u16)` | The discount percentage in basis points (10000 = 100%).             |
+| Field                    | Type                     | Description                                                    |
+|--------------------------|--------------------------|----------------------------------------------------------------|
+| `phases`                 | `DiscountPhases (Array)` | A list of discount phases.                                     |
+| `public_sale_start_time` | `String` \| `null`       | The date time (in iso8601 format) when the public sale starts. |
 
-#### Example `Discount`
+### `DiscountPhase`
+
+| Field                      | Type                              | Description                                                                                 |
+|----------------------------|-----------------------------------|---------------------------------------------------------------------------------------------|
+| `id`                       | `Number (u16)`                    | The ID of the discount phase.                                                               |
+| `start_time`               | `String`                          | The date time (in iso8601 format) when the public sale starts.                              |
+| `end_time`                 | `String`                          | The date time (in iso8601 format) when the public sale finishes.                            |
+| `percentage`               | `Number (u16)`                    | The discount percentage in basis points (10000 = 100%).                                     |
+| `whitelist`                | `Array<IntentsAccount>` \| `null` | The date time (in iso8601 format) when the public sale starts.                              |
+| `phase_sale_limit`         | `String (U128)` \| `null`         | A total limit of sale tokens that could be bought with a discount during this phase.        |
+| `min_limit_per_account`    | `String (U128)` \| `null`         | A minimal amount of sale tokens that a user can buy with a discount with **first** deposit. |
+| `max_limit_per_account`    | `String (U128)` \| `null`         | A maximum amount of sale tokens that a user can buy with a discount during this phase.      |
+| `remaining_go_to_phase_id` | `Number (u16)` \| `null`          | Defines an ID of the phase where the left tokens from the current phase should be moved to. |
+
+#### Example of `DiscountPhasesObject`
 
 ```json
 {
-  "start_date": "2025-05-04T12:00:00Z",
-  "end_date": "2025-05-06T12:00:00Z",
-  "percentage": 2000
+  "phases": [
+    {
+      "id": 0,
+      "start_time": "2025-05-04T12:00:00Z",
+      "end_time": "2025-05-05T12:00:00Z",
+      "percentage": 2000,
+      "whitelist": ["alice.near", "bob.near"],
+      "phase_sale_limit": "100000",
+      "min_limit_per_account": "50",
+      "max_limit_per_account": "50000",
+      "remaining_go_to_phase_id": 1
+    },
+    {
+      "id": 1,
+      "start_time": "2025-05-05T12:00:00Z",
+      "end_time": "2025-05-06T12:00:00Z",
+      "percentage": 1000
+    }
+  ],
+  "public_sale_start_time": "2025-05-05T12:00:00Z"
 }
 ```
 
