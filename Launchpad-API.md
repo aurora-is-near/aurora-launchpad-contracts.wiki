@@ -1,6 +1,7 @@
 | Product stage | Document versions | 
 |---------------|-------------------|
-| pre-launch    | 0.6.0             |
+| pre-launch    | v20250919         |
+
 
 
 ## Aurora Launchpad Smart Contract API
@@ -105,21 +106,21 @@ represented as **strings** in JSON to ensure precision.
 
 This is the main configuration object required to initialize the launchpad.
 
-| Field                      | Type                                                | Description                                                                                                |
-|----------------------------|-----------------------------------------------------|------------------------------------------------------------------------------------------------------------|
-| `deposit_token`            | [DepositToken](#deposittoken)                       | The token accepted for deposits (either NEP-141 or NEP-245).                                               |
-| `min_deposit`              | `String (U128)`                                     | The minimal amount of deposit.                                                                             |
-| `sale_token_account_id`    | `String`                                            | The account ID of the NEP-141 token being sold.                                                            |
-| `intents_account_id`       | `String`                                            | The account ID of the intents contract for token transfers.                                                |
-| `start_date`               | `String`                                            | The sale start date time (in iso8601 format).                                                              |
-| `end_date`                 | `String`                                            | The sale end date time (in iso8601 format).                                                                |
-| `soft_cap`                 | `String (U128)`                                     | The minimum total deposit amount required for the sale to be successful.                                   |
-| `mechanics`                | [Mechanics](#mechanics)                             | The sale pricing model (e.g., `FixedPrice` or `PriceDiscovery`).                                           |
-| `sale_amount`              | `String (U128)`                                     | The total amount of `sale_token` available for public sale participants.                                   |
-| `total_sale_amount`        | `String (U128)`                                     | The total amount of `sale_token` deposited into the contract (includes `sale_amount` + all distributions). |
-| `vesting_schedule`         | [VestingSchedule](#vestingschedule) \| `null`       | The optional vesting schedule for purchased tokens. `null` if no vesting.                                  |
-| `distribution_proportions` | [DistributionProportions](#distributionproportions) | The allocation of tokens to the solver and other stakeholders.                                             |
-| `discounts`                | Array<[Discount](#discount)>                        | An optional array of discounts applicable during the sale.                                                 |
+| Field                      | Type                                                    | Description                                                                                                |
+|----------------------------|---------------------------------------------------------|------------------------------------------------------------------------------------------------------------|
+| `deposit_token`            | [DepositToken](#deposittoken)                           | The token accepted for deposits (either NEP-141 or NEP-245).                                               |
+| `min_deposit`              | `String (U128)`                                         | The minimal amount of deposit.                                                                             |
+| `sale_token_account_id`    | `String`                                                | The account ID of the NEP-141 token being sold.                                                            |
+| `intents_account_id`       | `String`                                                | The account ID of the intents contract for token transfers.                                                |
+| `start_date`               | `String`                                                | The sale start date time (in iso8601 format).                                                              |
+| `end_date`                 | `String`                                                | The sale end date time (in iso8601 format).                                                                |
+| `soft_cap`                 | `String (U128)`                                         | The minimum total deposit amount required for the sale to be successful.                                   |
+| `mechanics`                | [Mechanics](#mechanics)                                 | The sale pricing model (e.g., `FixedPrice` or `PriceDiscovery`).                                           |
+| `sale_amount`              | `String (U128)`                                         | The total amount of `sale_token` available for public sale participants.                                   |
+| `total_sale_amount`        | `String (U128)`                                         | The total amount of `sale_token` deposited into the contract (includes `sale_amount` + all distributions). |
+| `vesting_schedule`         | [VestingSchedule](#vestingschedule) \| `null`           | The optional vesting schedule for purchased tokens. `null` if no vesting.                                  |
+| `distribution_proportions` | [DistributionProportions](#distributionproportions)     | The allocation of tokens to the solver and other stakeholders.                                             |
+| `discounts`                | [DiscountPhasesObject](#discountPhasesObject) \| `null` | A set of discount phases applicable during the sale.                                                       |
 
 #### Example `LaunchpadConfig`
 
@@ -145,6 +146,7 @@ This is the main configuration object required to initialize the launchpad.
   "vesting_schedule": {
     "cliff_period": 7776000,
     "vesting_period": 31536000,
+    "vesting_scheme": "AfterCliff",
     "instant_claim_percentage": 1500
   },
   "distribution_proportions": {
@@ -283,7 +285,8 @@ Defines how a portion of the `total_sale_amount` is allocated to the solver and 
             "vesting": {
                 "cliff_period": 2592,
                 "vesting_period": 7776,
-                "instant_claim_percentage": 1000
+                "vesting_scheme": "Immediate",
+                "instant_claim_percentage": 1500
             }
         }
     ]
@@ -332,6 +335,7 @@ A simple object representing a single stakeholder's allocation.
   "vesting": {
     "cliff_period": 2592,
     "vesting_period": 7776,
+    "vesting_scheme": "Immediate",
     "instant_claim_percentage": 1000
   }
 }
@@ -343,11 +347,12 @@ A simple object representing a single stakeholder's allocation.
 
 Defines the vesting terms for tokens purchased in the sale.
 
-| Field                      | Type                   | Description                                                                                  |
-|----------------------------|------------------------|----------------------------------------------------------------------------------------------|
-| `cliff_period`             | `Number (u64)`         | The duration (in seconds) from the start of the sale during which no tokens can be claimed.  |
-| `vesting_period`           | `Number (u64)`         | The total duration (in seconds) over which the tokens will vest linearly after the cliff.    |
-| `instant_claim_percentage` | `Number (u16)` \| null | The percentage of tokens that can be claimed immediately after the sale finishes. 1 % == 100 |
+| Field                      | Type                            | Description                                                                                                                                                  |
+|----------------------------|---------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `cliff_period`             | `Number (u64)`                  | The duration (in seconds) from the start of the sale during which no tokens can be claimed.                                                                  |
+| `vesting_period`           | `Number (u64)`                  | The total duration (in seconds) over which the tokens will vest linearly after the cliff.                                                                    |
+| `vesting_scheme`           | [VestingScheme](#vestingScheme) | Represents different types of vesting schedules and defines when a claiming amount starts to increase (not to unlock). Could be `Immediate` or `AfterCliff`. |
+| `instant_claim_percentage` | `Number (u16)` \| null          | The percentage of tokens that can be claimed immediately after the sale finishes. 1 % == 100                                                                 |
 
 #### Example `VestingSchedule`
 
@@ -355,6 +360,7 @@ Defines the vesting terms for tokens purchased in the sale.
 {
   "cliff_period": 7776000,
   "vesting_period": 31536000,
+  "vesting_scheme": "Immediate",
   "instant_claim_percentage": 1000
 }
 ```
@@ -471,3 +477,14 @@ An enum specifying the destination accounts for the withdrawal.
 |-----------|--------------------------------------|--------------------------------------------------|
 | `Near`    | `{"Near": "<account_id>"}`           | Withdraws tokens to a standard NEAR `AccountId`. |
 | `Intents` | `{"Intents": "<intent_account_id>"}` | Withdraws tokens to an `IntentAccount`.          |
+
+---
+
+### `VestingScheme`
+
+An enum is used to define when a claiming amount starts to increase (not to unlock).
+
+| JSON Value     | Description                                                                              |
+|----------------|------------------------------------------------------------------------------------------|
+| `"Immediate"`  | A scheme in which the claiming amount starts to increase right away after a sale ends.   |
+| `"AfterCliff"` | A scheme in which the claiming amount starts to increase after a specified cliff period. |
