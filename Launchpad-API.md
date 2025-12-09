@@ -75,6 +75,7 @@ These methods read data from the contract state and do not require a signed tran
 | `get_individual_vesting_remaining_vesting`   | `{"account":"intents:alice.near" \| "near:alice.near"}` | `string`                           | Returns the amount of Individual vesting sale tokens (`U128` string) that are still locked in the vesting schedule for the user. This includes tokens that are currently vesting (even after the cliff period).                                      |
 | `get_whitelist_for_discount_phase`           | `{"phase_id": 0}`                                       | `Array<IntentsAccount> \| null`    | Returns the content of the whitelist for the specified phase ID.                                                                                                                                                                                     |
 | `get_version`                                | `{}`                                                    | `string`                           | Returns the contract's version string.                                                                                                                                                                                                               |
+| `get_tge`                                    | `{}`                                                    | `string \| null`                   | Returns the TGE date time in the iso 8601 format in UTC or `null` if TGE is not set.                                                                                                                                                                 |
 
 ### 2. Change Methods (Transactions)
 
@@ -94,9 +95,10 @@ These methods modify the contract state and must be sent as a signed transaction
 | `lock`                                     | `{}`                                                                                                                    | `void`                   | **[Call]** Switches the contract to locked mode. Requires `Admin` role.                                                                                                                                                                                                                                                                                                                                                                                                  |
 | `unlock`                                   | `{}`                                                                                                                    | `void`                   | **[Call]** Switches the contract to unlocked mode. Requires `Admin` role.                                                                                                                                                                                                                                                                                                                                                                                                |
 | `add_full_access_key`                      | `{"public_key": PublicKey (Type)}`                                                                                      | `void`                   | **[Call]** Adds a full access key to the account id of the contract. Requires `Admin` role.                                                                                                                                                                                                                                                                                                                                                                              |
-| `extend_whitelist_for_discount_phase`      | `{phase_id: 0, "accounts": ["alice.near", "bob.near"]}`                                                                 | `void`                   | **[Call]** Extends the whitelist with the provided accounts (Array<IntentsAccount>) for the specified phase ID. Creates the whitelist if it does not exist. After this change, the phase is available only to accounts in the whitelist. Requires `Admin` role.                                                                                                                                                                                                          |
-| `remove_from_whitelist_for_discount_phase` | `{phase_id: 0, "accounts": ["alice.near"]}`                                                                             | `void`                   | **[Call]** Removes the provided accounts (Array<IntentsAccount>) from the whitelist for the specified phase ID. Panics if there is no whitelist for the phase. Requires `Admin` role.                                                                                                                                                                                                                                                                                    |
-| `delete_whitelist_for_discount_phase`      | `{phase_id: 0}`                                                                                                         | `void`                   | **[Call]** Removes whitelist for specified phase id, and the operation makes the phase available for any account. Panics if there is no whitelist for the phase. Requires `Admin` role.                                                                                                                                                                                                                                                                                  |
+| `extend_whitelist_for_discount_phase`      | `{"phase_id": 0, "accounts": ["alice.near", "bob.near"]}`                                                               | `void`                   | **[Call]** Extends the whitelist with the provided accounts (Array<IntentsAccount>) for the specified phase ID. Creates the whitelist if it does not exist. After this change, the phase is available only to accounts in the whitelist. Requires `Admin` role.                                                                                                                                                                                                          |
+| `remove_from_whitelist_for_discount_phase` | `{"phase_id": 0, "accounts": ["alice.near"]}`                                                                           | `void`                   | **[Call]** Removes the provided accounts (Array<IntentsAccount>) from the whitelist for the specified phase ID. Panics if there is no whitelist for the phase. Requires `Admin` role.                                                                                                                                                                                                                                                                                    |
+| `delete_whitelist_for_discount_phase`      | `{"phase_id": 0}`                                                                                                       | `void`                   | **[Call]** Removes whitelist for specified phase id, and the operation makes the phase available for any account. Panics if there is no whitelist for the phase. Requires `Admin` role.                                                                                                                                                                                                                                                                                  |
+| `update_tge`                               | `{"tge": "2025-12-05T14:15:10Z"}`                                                                                       | `void`                   | **[Call, Payable]** Sets a new TGE date time. Panics if the new TGE date time is before end date time of the sale or in the past. Requires `Admin` role.                                                                                                                                                                                                                                                                                                                 |
 
 ### 3. Plugin-provided APIs
 
@@ -127,15 +129,16 @@ This is the main configuration object required to initialize the launchpad.
 | Field                      | Type                                                    | Description                                                                                                |
 |----------------------------|---------------------------------------------------------|------------------------------------------------------------------------------------------------------------|
 | `deposit_token`            | [DepositToken](#deposittoken)                           | The token accepted for deposits (either NEP-141 or NEP-245).                                               |
-| `min_deposit`              | `String (U128)`                                         | The minimal amount of deposit.                                                                             |
-| `sale_token_account_id`    | `String`                                                | The account ID of the NEP-141 token being sold.                                                            |
-| `intents_account_id`       | `String`                                                | The account ID of the intents contract for token transfers.                                                |
-| `start_date`               | `String`                                                | The sale start date time (in iso8601 format).                                                              |
-| `end_date`                 | `String`                                                | The sale end date time (in iso8601 format).                                                                |
-| `soft_cap`                 | `String (U128)`                                         | The minimum total deposit amount required for the sale to be successful.                                   |
+| `min_deposit`              | `string (U128)`                                         | The minimal amount of deposit.                                                                             |
+| `sale_token_account_id`    | `string`                                                | The account ID of the NEP-141 token being sold.                                                            |
+| `intents_account_id`       | `string`                                                | The account ID of the intents contract for token transfers.                                                |
+| `start_date`               | `string (DateTime<Utc>)`                                | The sale start date time (in iso8601 format).                                                              |
+| `end_date`                 | `string (DateTime<Utc>)`                                | The sale end date time (in iso8601 format).                                                                |
+| `tge`                      | `string (DateTime<Utc>)`                                | The TGE (token generation event) date time (in iso8601 format).                                            |
+| `soft_cap`                 | `string (U128)`                                         | The minimum total deposit amount required for the sale to be successful.                                   |
 | `mechanics`                | [Mechanics](#mechanics)                                 | The sale pricing model (e.g., `FixedPrice` or `PriceDiscovery`).                                           |
-| `sale_amount`              | `String (U128)`                                         | The total amount of `sale_token` available for public sale participants.                                   |
-| `total_sale_amount`        | `String (U128)`                                         | The total amount of `sale_token` deposited into the contract (includes `sale_amount` + all distributions). |
+| `sale_amount`              | `string (U128)`                                         | The total amount of `sale_token` available for public sale participants.                                   |
+| `total_sale_amount`        | `string (U128)`                                         | The total amount of `sale_token` deposited into the contract (includes `sale_amount` + all distributions). |
 | `vesting_schedule`         | [VestingSchedule](#vestingschedule) \| `null`           | The optional vesting schedule for purchased tokens. `null` if no vesting.                                  |
 | `distribution_proportions` | [DistributionProportions](#distributionproportions)     | The allocation of tokens to the solver and other stakeholders.                                             |
 | `discounts`                | [DiscountPhasesObject](#discountPhasesObject) \| `null` | A set of discount phases applicable during the sale.                                                       |
@@ -152,6 +155,7 @@ This is the main configuration object required to initialize the launchpad.
     "intents_account_id": "intents.near",
     "start_date": "2025-05-04T12:00:00Z",
     "end_date": "2025-05-14T12:00:00Z",
+    "tge": "2025-05-17T12:00:00Z",
     "soft_cap": "5000000000000",
     "mechanics": {
         "FixedPrice": {
@@ -282,7 +286,7 @@ Defines how a portion of the `total_sale_amount` is allocated to the solver and 
 |---------------------------|-------------------------------------------------------------------------|----------------------------------------------------------------------------------|
 | `deposits`                | Object<[DepositDistributionProportion](#depositDistributionProportion)> | A object which contains information of how deposit tokens should be distributed. |
 | `solver_account_id`       | `"intents:solver.intents.near" \| "near:solver.intents.near"`           | The `DistributionAccount` of the solver.                                         |
-| `solver_allocation`       | `String (U128)`                                                         | The amount of `sale_token` allocated to the solver.                              |
+| `solver_allocation`       | `string (U128)`                                                         | The amount of `sale_token` allocated to the solver.                              |
 | `stakeholder_proportions` | Array<[StakeholderProportion](#stakeholderproportion)>                  | A list of other stakeholders and their respective allocations.                   |
 
 #### Example `DistributionProportions`
@@ -323,9 +327,9 @@ A simple object representing a single distribution of deposit tokens.
 
 | Field               | Type           | Description                                                      |
 |---------------------|----------------|------------------------------------------------------------------|
-| `fee_account`       | `String`       | Intents account of receiver fee.                                 |
-| `fee_percentage`    | `Number (u16)` | Percentage of fee from whole amount of deposits.                 |
-| `solver_percentage` | `Number (u16)` | Percentage of amount which should be sent to the solver account. |
+| `fee_account`       | `string`       | Intents account of receiver fee.                                 |
+| `fee_percentage`    | `number (u16)` | Percentage of fee from whole amount of deposits.                 |
+| `solver_percentage` | `number (u16)` | Percentage of amount which should be sent to the solver account. |
 
 ---
 
@@ -335,8 +339,8 @@ A simple object representing a single stakeholder's allocation.
 
 | Field        | Type                                        | Description                                               |
 |--------------|---------------------------------------------|-----------------------------------------------------------|
-| `account`    | `String`                                    | The `DistributionAccount` of the stakeholder.             |
-| `allocation` | `String (U128)`                             | The amount of `sale_token` allocated to this stakeholder. |
+| `account`    | `string`                                    | The `DistributionAccount` of the stakeholder.             |
+| `allocation` | `string (U128)`                             | The amount of `sale_token` allocated to this stakeholder. |
 | `vesting`    | [VestingSchedule](#vestingschedule) \| null | Vesting for the distribution.                             |
 
 #### Example `StakeholderProportion`
@@ -371,10 +375,10 @@ Defines the vesting terms for tokens purchased in the sale.
 
 | Field                      | Type                            | Description                                                                                                                                                  |
 |----------------------------|---------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `cliff_period`             | `Number (u64)`                  | The duration (in seconds) from the start of the sale during which no tokens can be claimed.                                                                  |
-| `vesting_period`           | `Number (u64)`                  | The total duration (in seconds) over which the tokens will vest linearly after the cliff.                                                                    |
-| `vesting_scheme`           | [VestingScheme](#vestingScheme) | Represents different types of vesting schedules and defines when a claiming amount starts to increase (not to unlock). Could be `Immediate` or `AfterCliff`. |
-| `instant_claim_percentage` | `Number (u16)` \| null          | The percentage of tokens that can be claimed immediately after the sale finishes. 1 % == 100                                                                 |
+| `cliff_period`             | `number (u64)`                  | The duration (in seconds) from the start of the sale during which no tokens can be claimed.                                                                  |
+| `vesting_period`           | `number (u64)`                  | The total duration (in seconds) over which the tokens will vest linearly after the cliff.                                                                    |
+| `vesting_scheme`           | [VestingScheme](#vestingscheme) | Represents different types of vesting schedules and defines when a claiming amount starts to increase (not to unlock). Could be `Immediate` or `AfterCliff`. |
+| `instant_claim_percentage` | `number (u16) \| null`          | The percentage of tokens that can be claimed immediately after the sale finishes. 1 % == 100                                                                 |
 
 #### Example `VestingSchedule`
 
@@ -399,21 +403,21 @@ The percentage is represented with a basis points system (e.g., 2000 = 20.00%).
 | Field                    | Type                   | Description                                                    |
 |--------------------------|------------------------|----------------------------------------------------------------|
 | `phases`                 | `Array<DiscountPhase>` | A list of discount phases.                                     |
-| `public_sale_start_time` | `String` \| `null`     | The date time (in iso8601 format) when the public sale starts. |
+| `public_sale_start_time` | `string \| null`       | The date time (in iso8601 format) when the public sale starts. |
 
 ### `DiscountPhase`
 
-| Field                      | Type                              | Description                                                                                 |
-|----------------------------|-----------------------------------|---------------------------------------------------------------------------------------------|
-| `id`                       | `Number (u16)`                    | The ID of the discount phase.                                                               |
-| `start_time`               | `String`                          | The date time (in iso8601 format) when this discount phase starts.                          |
-| `end_time`                 | `String`                          | The date time (in iso8601 format) when this discount phase ends.                            |
-| `percentage`               | `Number (u16)`                    | The discount percentage in basis points (10000 = 100%).                                     |
-| `whitelist`                | `Array<IntentsAccount>` \| `null` | Optional allowlist of accounts permitted to use the discount. `null` means phase is public. |
-| `phase_sale_limit`         | `String (U128)` \| `null`         | A total limit of sale tokens that could be bought with a discount during this phase.        |
-| `min_limit_per_account`    | `String (U128)` \| `null`         | A minimal amount of sale tokens that a user can buy with a discount with **first** deposit. |
-| `max_limit_per_account`    | `String (U128)` \| `null`         | A maximum amount of sale tokens that a user can buy with a discount during this phase.      |
-| `remaining_go_to_phase_id` | `Number (u16)` \| `null`          | Defines an ID of the phase where the left tokens from the current phase should be moved to. |
+| Field                      | Type                            | Description                                                                                 |
+|----------------------------|---------------------------------|---------------------------------------------------------------------------------------------|
+| `id`                       | `number (u16)`                  | The ID of the discount phase.                                                               |
+| `start_time`               | `string`                        | The date time (in iso8601 format) when this discount phase starts.                          |
+| `end_time`                 | `string`                        | The date time (in iso8601 format) when this discount phase ends.                            |
+| `percentage`               | `number (u16)`                  | The discount percentage in basis points (10000 = 100%).                                     |
+| `whitelist`                | `Array<IntentsAccount> \| null` | Optional allowlist of accounts permitted to use the discount. `null` means phase is public. |
+| `phase_sale_limit`         | `string (U128) \| null`         | A total limit of sale tokens that could be bought with a discount during this phase.        |
+| `min_limit_per_account`    | `string (U128) \| null`         | A minimal amount of sale tokens that a user can buy with a discount with **first** deposit. |
+| `max_limit_per_account`    | `string (U128) \| null`         | A maximum amount of sale tokens that a user can buy with a discount during this phase.      |
+| `remaining_go_to_phase_id` | `number (u16) \| null`          | Defines an ID of the phase where the left tokens from the current phase should be moved to. |
 
 #### Example of `DiscountPhasesObject`
 
@@ -453,7 +457,7 @@ This object is used to specify the parameters for an administrative withdrawal.
 |-------------|--------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------|
 | `token`     | [WithdrawalToken](#withdrawaltoken-enum)               | The type of token balance to withdraw (`Deposit` or `Sale`).                                                         |
 | `direction` | [AdminWithdrawDirection](#adminwithdrawdirection-enum) | The destination for the withdrawn tokens.                                                                            |
-| `amount`    | `String (U128) \| null`                                | The amount of tokens to withdraw. If `null`, the entire available balance for the specified token will be withdrawn. |
+| `amount`    | `string (U128) \| null`                                | The amount of tokens to withdraw. If `null`, the entire available balance for the specified token will be withdrawn. |
 
 #### Example `AdminWithdrawArgs`
 
