@@ -391,6 +391,8 @@ Defines the vesting terms for tokens purchased in the sale.
 }
 ```
 
+**NOTE:** It means for example that if cliff is 10 minutes, and vesting is 15 minutes, then all the tokens will release after 15 minutes.
+
 ---
 
 ### `DiscountPhasesObject`
